@@ -1,4 +1,4 @@
-import { IInsightFacade, InsightDataset, InsightDatasetKind, InsightResult } from "./IInsightFacade";
+import { IInsightFacade, InsightDataset, InsightDatasetKind, InsightError, InsightResult } from "./IInsightFacade";
 
 /**
  * This is the main programmatic entry point for the project.
@@ -6,8 +6,15 @@ import { IInsightFacade, InsightDataset, InsightDatasetKind, InsightResult } fro
  *
  */
 export default class InsightFacade implements IInsightFacade {
+	private validId(id: string): boolean {
+		if (/^\s*$/.test(id)) return false; //invalid if only contains whitespace
+		return /[^_]+/.test(id); //valid if matches regex for idstring
+	}
+
 	public async addDataset(id: string, content: string, kind: InsightDatasetKind): Promise<string[]> {
-		// TODO: Remove this once you implement the methods!
+		if (!this.validId(id)) throw new InsightError("Invalid ID");
+		if (!(kind === InsightDatasetKind.Sections)) throw new InsightError("Invalid kind");
+
 		throw new Error(
 			`InsightFacadeImpl::addDataset() is unimplemented! - id=${id}; content=${content?.length}; kind=${kind}`
 		);
