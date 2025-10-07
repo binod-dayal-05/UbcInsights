@@ -1,12 +1,12 @@
-export default interface Section{
+export default interface Section {
 	uuid: string;
 	id: string;
 	title: string;
 	instructor: string;
 	dept: string;
-	year: number
+	year: number;
 	avg: number;
-	pass:number;
-	fail:number;
-	audit:number;
+	pass: number;
+	fail: number;
+	audit: number;
 }
