@@ -1,0 +1,15 @@
+{
+	"title": "eq_empty",
+	"input": {
+		"WHERE": {
+			"EQ": {}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections_avg"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

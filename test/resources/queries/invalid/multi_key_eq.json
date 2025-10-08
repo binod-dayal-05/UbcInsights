@@ -1,0 +1,18 @@
+{
+	"title": "multi_key_eq",
+	"input": {
+		"WHERE": {
+			"EQ": {
+				"dne": 0,
+				"dne2": 0
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections_avg"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

@@ -1,0 +1,19 @@
+{
+	"title": "Invalid numeric field name (mfield not allowed)",
+	"input": {
+		"WHERE": {
+			"LT": {
+				"sections_mean": 70
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections_dept",
+				"sections_mean"
+			],
+			"ORDER": "sections_mean"
+		}
+	},
+	"errorExpected": true,
+	"expected": "InvalidFieldError"
+}
