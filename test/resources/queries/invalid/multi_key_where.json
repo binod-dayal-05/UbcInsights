@@ -1,0 +1,21 @@
+{
+	"title": "multi_key_where",
+	"input": {
+		"WHERE": {
+			"LT": {
+				"sections_avg": 100
+			},
+			"IS": {
+				"sections_id": "100"
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections_avg"
+			],
+			"ORDER": "sections_avg"
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

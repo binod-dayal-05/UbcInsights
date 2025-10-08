@@ -1,0 +1,19 @@
+{
+	"title": "invalid idstring",
+	"input": {
+		"WHERE": {
+			"GT": {
+				"sec_tions_avg": 75
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sec_tions_dept",
+				"sec_tions_avg"
+			],
+			"ORDER": "sec_tions_avg"
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

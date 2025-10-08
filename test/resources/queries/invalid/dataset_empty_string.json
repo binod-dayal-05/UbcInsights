@@ -1,0 +1,13 @@
+{
+	"title": "dataset_empty_string",
+	"input": {
+		"WHERE": {},
+		"OPTIONS": {
+			"COLUMNS": [
+				"null"
+			]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

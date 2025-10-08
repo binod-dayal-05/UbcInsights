@@ -1,0 +1,18 @@
+{
+	"title": "dataset_not_found",
+	"input": {
+		"WHERE": {
+			"LT": {
+				"ubc_id": 100
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"ubc_id"
+			],
+			"ORDER": "ubc_id"
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}
