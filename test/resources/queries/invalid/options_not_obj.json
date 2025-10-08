@@ -1,0 +1,13 @@
+{
+	"title": "options_not_obj",
+	"input": {
+		"WHERE": {
+			"LT": {
+				"sections_avg": 90
+			}
+		},
+		"OPTIONS": []
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

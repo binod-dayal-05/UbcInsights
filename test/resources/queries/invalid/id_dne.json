@@ -1,0 +1,15 @@
+{
+	"title": "id DNE",
+	"input": {
+		"WHERE": {
+			"GT": {
+				"fake_avg": 97
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": ["fake_avg"]
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

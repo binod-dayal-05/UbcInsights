@@ -1,0 +1,12 @@
+{
+	"title": "options_dne",
+	"input": {
+		"WHERE": {
+			"LT": {
+				"sections_avg": 100
+			}
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}
