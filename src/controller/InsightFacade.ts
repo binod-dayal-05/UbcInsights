@@ -19,7 +19,7 @@ export default class InsightFacade implements IInsightFacade {
 		let sections: Section[] = [];
 		try {
 			await db.loadAsync(content, { base64: true, createFolders: true });
-			let courses = db.filter(function (relativePath, file): boolean {
+			let courses = db.filter(function (relativePath): boolean {
 				return /^courses\/[^\/]+$/.test(relativePath); // all paths that match "courses/..." without a second /
 			});
 			if (courses.length === 0) throw new Error();

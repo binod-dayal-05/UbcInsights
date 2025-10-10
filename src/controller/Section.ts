@@ -1,5 +1,3 @@
-import { finished } from "node:stream";
-
 export default class Section {
 	uuid: string;
 	id: string;
