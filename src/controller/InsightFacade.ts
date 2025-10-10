@@ -1,5 +1,7 @@
 import { IInsightFacade, InsightDataset, InsightDatasetKind, InsightError, InsightResult } from "./IInsightFacade";
-
+import Section from "./Section";
+import JSZip from "jszip";
+import fs from "fs-extra";
 /**
  * This is the main programmatic entry point for the project.
  * Method documentation is in IInsightFacade
@@ -7,44 +9,66 @@ import { IInsightFacade, InsightDataset, InsightDatasetKind, InsightError, Insig
  */
 export default class InsightFacade implements IInsightFacade {
 	private validId(id: string): boolean {
+		if (id === "") return false;
 		if (/^\s*$/.test(id)) return false; //invalid if only contains whitespace
-		return /[^_]+/.test(id); //valid if matches regex for idstring
+		return /^[^_]+$/.test(id); //valid if matches regex for idstring
 	}
 
 	private async getSections(content: string): Promise<Section[]> {
 		let db = new JSZip();
-		let sections:Section[] = [];
+		let sections: Section[] = [];
 		try {
 			await db.loadAsync(content, { base64: true, createFolders: true });
-			var courses = db.filter(function (relativePath, file): boolean {
-				return /^courses\/[^\/]+$/.test(relativePath);
-			})
+			let courses = db.filter(function (relativePath, file): boolean {
+				return /^courses\/[^\/]+$/.test(relativePath); // all paths that match "courses/..." without a second /
+			});
 			if (courses.length === 0) throw new Error();
 
 			for (const course of courses) {
 				let courseString = await course.async("string");
 				let courseJson = JSON.parse(courseString);
 				for (const s of courseJson.result) {
-					var section = new Section(s.id, s.Course, s.Title, s.Professor, s.Subject, s.Year, s.Avg, s.Pass, s.Fail, s.Audit)
+					let section = new Section(
+						s.id,
+						s.Course,
+						s.Title,
+						s.Professor,
+						s.Subject,
+						s.Year,
+						s.Avg,
+						s.Pass,
+						s.Fail,
+						s.Audit
+					);
 					sections.push(section);
 				}
-
 			}
 		} catch (e) {
 			throw new InsightError();
 		}
 		return sections;
-
 	}
 
-
 	public async addDataset(id: string, content: string, kind: InsightDatasetKind): Promise<string[]> {
+		let returnArray: string[] = [];
+
 		if (!this.validId(id)) throw new InsightError("Invalid ID");
 		if (!(kind === InsightDatasetKind.Sections)) throw new InsightError("Invalid kind");
 
-		throw new Error(
-			`InsightFacadeImpl::addDataset() is unimplemented! - id=${id}; content=${content?.length}; kind=${kind}`
-		);
+		let sections = await this.getSections(content);
+		if (sections.length === 0) throw new InsightError();
+		let jsonString = JSON.stringify(sections);
+		await fs.ensureDir("data");
+		let files = await fs.readdir("data");
+		if (files.includes(id + ".json")) throw new InsightError();
+
+		await fs.writeFile("data/" + id + ".json", jsonString);
+		files = await fs.readdir("data");
+
+		for (let file of files) {
+			returnArray.push(file.slice(0, -5));
+		}
+		return returnArray;
 	}
 
 	public async removeDataset(id: string): Promise<string> {
