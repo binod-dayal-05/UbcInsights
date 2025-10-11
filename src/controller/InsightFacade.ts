@@ -90,9 +90,7 @@ export default class InsightFacade implements IInsightFacade {
 			await fs.remove(filePath);
 			return id;
 		} catch (err: any) {
-			if (err.code === "ENOENT") throw new NotFoundError(`Dataset with id ${id} not found`);
-			if (err instanceof InsightError || err instanceof NotFoundError) throw err;
-			throw new InsightError("Unexpected error while removing dataset");
+			throw err;
 		}
 	}
 
