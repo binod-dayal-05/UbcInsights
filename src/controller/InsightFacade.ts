@@ -1,4 +1,11 @@
-import { IInsightFacade, InsightDataset, InsightDatasetKind, InsightError, InsightResult } from "./IInsightFacade";
+import {
+	IInsightFacade,
+	InsightDataset,
+	InsightDatasetKind,
+	InsightError,
+	InsightResult,
+	NotFoundError,
+} from "./IInsightFacade";
 import Section from "./Section";
 import JSZip from "jszip";
 import fs from "fs-extra";
@@ -72,8 +79,19 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	public async removeDataset(id: string): Promise<string> {
-		// TODO: Remove this once you implement the methods!
-		throw new Error(`InsightFacadeImpl::removeDataset() is unimplemented! - id=${id};`);
+		try {
+			if (!this.validId(id)) throw new InsightError("Invalid ID");
+
+			const filePath = `data/${id}.json`;
+			const files = await fs.readdir("data");
+
+			if (!files.includes(`${id}.json`)) throw new NotFoundError(`Dataset with id ${id} not found`);
+
+			await fs.remove(filePath);
+			return id;
+		} catch (err: any) {
+			throw err;
+		}
 	}
 
 	public async performQuery(query: unknown): Promise<InsightResult[]> {
@@ -82,7 +100,24 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	public async listDatasets(): Promise<InsightDataset[]> {
-		// TODO: Remove this once you implement the methods!
-		throw new Error(`InsightFacadeImpl::listDatasets is unimplemented!`);
+		if (!(await fs.pathExists("data"))) return [];
+		const datasets: InsightDataset[] = [];
+		const files = await fs.readdir("data");
+
+		for (let file of files) {
+			if (file.endsWith(".json")) {
+				const id = file.slice(0, -5);
+				const fileData = await fs.readFile(`data/${file}`, "utf8");
+				const sections = JSON.parse(fileData);
+
+				datasets.push({
+					id,
+					kind: InsightDatasetKind.Sections,
+					numRows: sections.length,
+				});
+			}
+		}
+
+		return datasets;
 	}
 }
