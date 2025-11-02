@@ -1,6 +1,7 @@
 import { QUERY } from "./EBNF";
 import { applyFilter } from "./filterEngine";
 import { ResultTooLargeError } from "./IInsightFacade";
+import { applyTransformations } from "./transformationEngine";
 
 export function executeQuery(query: QUERY, dataset: any[]): any[] {
 	// Apply WHERE filter
@@ -35,17 +36,37 @@ export function executeQuery(query: QUERY, dataset: any[]): any[] {
 		return projectedItem;
 	});
 
-	// Sort if ORDER is present
+	if (query.TRANSFORMATIONS) {
+		projected = applyTransformations(query.TRANSFORMATIONS, projected);
+	}
+
 	if (query.OPTIONS.ORDER) {
 		const orderKey = query.OPTIONS.ORDER;
-		projected.sort((a, b) => {
-			const aVal = a[orderKey];
-			const bVal = b[orderKey];
 
-			if (aVal < bVal) return -1;
-			if (aVal > bVal) return 1;
-			return 0;
-		});
+		if (typeof orderKey === "string") {
+			projected.sort((a, b) => {
+				const aVal = a[orderKey];
+				const bVal = b[orderKey];
+
+				if (aVal < bVal) return -1;
+				if (aVal > bVal) return 1;
+				return 0;
+			});
+		} else {
+			const { dir, keys } = orderKey;
+			const isAscending = dir === "UP";
+
+			const field = Array.isArray(keys) ? keys[0] : keys;
+
+			projected.sort((a, b) => {
+				const aVal = a[field];
+				const bVal = b[field];
+
+				if (aVal < bVal) return isAscending ? -1 : 1;
+				if (aVal > bVal) return isAscending ? 1 : -1;
+				return 0;
+			});
+		}
 	}
 
 	return projected;

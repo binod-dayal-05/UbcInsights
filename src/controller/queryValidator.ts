@@ -1,5 +1,6 @@
 import { QUERY, mkeys, skeys } from "./EBNF";
 import { validateFilter } from "./filterValidator";
+import { validateTransformations } from "./transformationValidator";
 import { InsightError } from "./IInsightFacade";
 
 export function validateQuery(query: any): query is QUERY {
@@ -33,6 +34,12 @@ export function validateQuery(query: any): query is QUERY {
 	if (query.OPTIONS.ORDER) {
 		const id = extractDatasetIdFromKey(query.OPTIONS.ORDER);
 		datasetIds.add(id);
+	}
+
+	if ("TRANSFORMATIONS" in query) {
+		if (!validateTransformations(query.TRANSFORMATIONS)) {
+			return false;
+		}
 	}
 
 	// Must reference exactly one dataset
