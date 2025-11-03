@@ -1,5 +1,6 @@
 import { QUERY, mkeys, skeys } from "./EBNF";
 import { validateFilter } from "./filterValidator";
+import { validateTransformations } from "./transformationValidator";
 import { InsightError } from "./IInsightFacade";
 
 export function validateQuery(query: any): query is QUERY {
@@ -14,25 +15,56 @@ export function validateQuery(query: any): query is QUERY {
 		return false;
 	}
 
-	// OPTIONS validation
-	if (!validateOptions(query.OPTIONS)) return false;
+	// TRANSFORMATIONS validation (if present)
+	if ("TRANSFORMATIONS" in query) {
+		if (!validateTransformations(query.TRANSFORMATIONS)) {
+			return false;
+		}
+	}
 
-	// Extract dataset IDs from WHERE and COLUMNS
+	// OPTIONS validation (depends on TRANSFORMATIONS context)
+	if (!validateOptions(query.OPTIONS, query.TRANSFORMATIONS)) return false;
+
+	// Extract dataset IDs from WHERE, TRANSFORMATIONS, COLUMNS/ORDER (dataset keys only)
 	const datasetIds = new Set<string>();
 
 	// Get dataset IDs from WHERE
 	extractDatasetIdsFromFilter(query.WHERE, datasetIds);
 
-	// Get dataset IDs from COLUMNS
+	// From TRANSFORMATIONS (GROUP keys and APPLY inner KEYs)
+	if (query.TRANSFORMATIONS) {
+		for (const g of query.TRANSFORMATIONS.GROUP) {
+			const id = safeExtractDatasetIdFromAnyKey(g);
+			if (id) datasetIds.add(id);
+		}
+		for (const rule of query.TRANSFORMATIONS.APPLY) {
+			const applyKey = Object.keys(rule)[0];
+			const inner = rule[applyKey];
+			const token = Object.keys(inner)[0];
+			const k = inner[token];
+			const id = safeExtractDatasetIdFromAnyKey(k);
+			if (id) datasetIds.add(id);
+		}
+	}
+
+	// Get dataset IDs from COLUMNS (ignore applykeys)
 	for (const col of query.OPTIONS.COLUMNS) {
-		const id = extractDatasetIdFromKey(col);
+		const id = safeExtractDatasetIdFromAnyKey(col);
 		if (id) datasetIds.add(id);
 	}
 
-	// Get dataset ID from ORDER if present
+	// Get dataset IDs from ORDER if present (string or object), ignore applykeys
 	if (query.OPTIONS.ORDER) {
-		const id = extractDatasetIdFromKey(query.OPTIONS.ORDER);
-		datasetIds.add(id);
+		const ord = query.OPTIONS.ORDER;
+		if (typeof ord === "string") {
+			const id = safeExtractDatasetIdFromAnyKey(ord);
+			if (id) datasetIds.add(id);
+		} else {
+			for (const k of ord.keys) {
+				const id = safeExtractDatasetIdFromAnyKey(k);
+				if (id) datasetIds.add(id);
+			}
+		}
 	}
 
 	// Must reference exactly one dataset
@@ -41,7 +73,7 @@ export function validateQuery(query: any): query is QUERY {
 	return true;
 }
 
-function validateOptions(options: any): boolean {
+function validateOptions(options: any, transformations?: any): boolean {
 	if (typeof options !== "object" || options === null) return false;
 
 	if (!("COLUMNS" in options)) return false;
@@ -49,34 +81,49 @@ function validateOptions(options: any): boolean {
 	if (!Array.isArray(options.COLUMNS)) return false;
 	if (options.COLUMNS.length === 0) return false;
 
-	for (const col of options.COLUMNS) {
-		if (typeof col !== "string") return false;
-		if (!validateKey(col)) return false;
+	const columns: string[] = options.COLUMNS;
+
+	if (!transformations) {
+		// No TRANSFORMATIONS: all columns must be dataset keys
+		for (const col of columns) {
+			if (typeof col !== "string") return false;
+			if (!isDatasetKey(col)) return false;
+		}
+	} else {
+		// With TRANSFORMATIONS: columns must be subset of GROUP keys or applykeys
+		const groupKeys = new Set<string>(transformations.GROUP);
+		const applyKeys = new Set<string>(collectApplyKeys(transformations));
+
+		for (const col of columns) {
+			if (typeof col !== "string") return false;
+			if (applyKeys.has(col)) continue;
+			// dataset key is allowed only if part of GROUP
+			if (isDatasetKey(col) && groupKeys.has(col)) continue;
+			return false;
+		}
 	}
 
+	// ORDER validation
 	if (options.ORDER !== undefined) {
-		if (typeof options.ORDER !== "string") return false;
-		if (!validateKey(options.ORDER)) return false;
-
-		// ORDER must be in COLUMNS
-		if (!options.COLUMNS.includes(options.ORDER)) return false;
+		const order = options.ORDER;
+		if (typeof order === "string") {
+			// must be one of the columns
+			if (!columns.includes(order)) return false;
+			// If no transformations, also ensure it is a dataset key; if with transformations it can be applykey or dataset GROUP key
+			if (!transformations && !isDatasetKey(order)) return false;
+		} else {
+			// object form { dir: DIRECTION, keys: KEY_LIST }
+			if (typeof order !== "object" || order === null) return false;
+			if (!("dir" in order) || !("keys" in order)) return false;
+			if (!(order.dir === "UP" || order.dir === "DOWN")) return false;
+			if (!Array.isArray(order.keys) || order.keys.length === 0) return false;
+			for (const k of order.keys) {
+				if (typeof k !== "string") return false;
+				// Each ORDER key must be present in COLUMNS
+				if (!columns.includes(k)) return false;
+			}
+		}
 	}
-
-	return true;
-}
-
-function validateKey(key: string): boolean {
-	// Key should match pattern: idstring_field
-	const match = key.match(/^([^_]+)_(.+)$/);
-	if (!match) return false;
-
-	const [, idstring, field] = match;
-
-	// idstring should not be empty or whitespace only
-	if (!idstring || /^\s*$/.test(idstring)) return false;
-
-	// field must be valid mfield or sfield
-	if (!mkeys.includes(field) && !skeys.includes(field)) return false;
 
 	return true;
 }
@@ -123,5 +170,33 @@ function extractDatasetIdsFromFilter(filter: any, datasetIds: Set<string>): void
 				if (id) datasetIds.add(id);
 			}
 		}
+	}
+}
+
+function isDatasetKey(key: string): boolean {
+	if (typeof key !== "string") return false;
+	const match = key.match(/^([^_]+)_(.+)$/);
+	if (!match) return false;
+	const field = match[2];
+	return mkeys.includes(field) || skeys.includes(field);
+}
+
+function collectApplyKeys(transformations: any): string[] {
+	const keys: string[] = [];
+	if (!transformations || !Array.isArray(transformations.APPLY)) return keys;
+	for (const rule of transformations.APPLY) {
+		const applyKey = Object.keys(rule)[0];
+		if (applyKey) keys.push(applyKey);
+	}
+	return keys;
+}
+
+function safeExtractDatasetIdFromAnyKey(anyKey: any): string | null {
+	if (typeof anyKey !== "string") return null;
+	if (!isDatasetKey(anyKey)) return null; // ignore applykeys
+	try {
+		return extractDatasetIdFromKey(anyKey);
+	} catch {
+		return null;
 	}
 }
