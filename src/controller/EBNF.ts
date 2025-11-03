@@ -75,13 +75,9 @@ export type DIRECTION = "UP" | "DOWN";
 // === TRANSFORMATIONS GRAMMAR ===
 
 export interface TRANSFORMATIONS {
-	GROUP: GROUP;
+	GROUP: KEY_LIST;
 	APPLY: APPLY;
 }
-
-export type GROUP = {
-	GROUP: KEY_LIST;
-};
 
 export type APPLY = NonEmptyArray<APPLYRULE>;
 
