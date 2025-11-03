@@ -1,0 +1,463 @@
+{
+	"title": "max_min",
+	"input": {
+		"WHERE": {
+			"OR": [
+				{
+					"IS": {
+						"rooms_furniture": "*Tables*"
+					}
+				},
+				{
+					"GT": {
+						"rooms_seats": 100
+					}
+				}
+			]
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"rooms_shortname",
+				"maxSeats",
+				"minSeats",
+				"minLat",
+				"maxLat",
+				"minLon",
+				"maxLon"
+			],
+			"ORDER": {
+				"dir": "UP",
+				"keys": [
+					"maxSeats"
+				]
+			}
+		},
+		"TRANSFORMATIONS": {
+			"GROUP": [
+				"rooms_shortname"
+			],
+			"APPLY": [
+				{
+					"maxSeats": {
+						"MAX": "rooms_seats"
+					}
+				},
+				{
+					"minSeats": {
+						"MIN": "rooms_seats"
+					}
+				},
+				{
+					"minLat": {
+						"MIN": "rooms_lat"
+					}
+				},
+				{
+					"maxLat": {
+						"MAX": "rooms_lat"
+					}
+				},
+				{
+					"minLon": {
+						"MIN": "rooms_lon"
+					}
+				},
+				{
+					"maxLon": {
+						"MAX": "rooms_lon"
+					}
+				}
+			]
+		}
+	},
+	"errorExpected": false,
+	"expected": [
+		{
+			"rooms_shortname": "SOWK",
+			"maxSeats": 16,
+			"minSeats": 12,
+			"minLat": 49.2643,
+			"maxLat": 49.2643,
+			"minLon": -123.25505,
+			"maxLon": -123.25505
+		},
+		{
+			"rooms_shortname": "AUDX",
+			"maxSeats": 21,
+			"minSeats": 20,
+			"minLat": 49.2666,
+			"maxLat": 49.2666,
+			"minLon": -123.25655,
+			"maxLon": -123.25655
+		},
+		{
+			"rooms_shortname": "FNH",
+			"maxSeats": 28,
+			"minSeats": 28,
+			"minLat": 49.26414,
+			"maxLat": 49.26414,
+			"minLon": -123.24959,
+			"maxLon": -123.24959
+		},
+		{
+			"rooms_shortname": "ANSO",
+			"maxSeats": 37,
+			"minSeats": 26,
+			"minLat": 49.26958,
+			"maxLat": 49.26958,
+			"minLon": -123.25741,
+			"maxLon": -123.25741
+		},
+		{
+			"rooms_shortname": "PCOH",
+			"maxSeats": 40,
+			"minSeats": 24,
+			"minLat": 49.264,
+			"maxLat": 49.264,
+			"minLon": -123.2559,
+			"maxLon": -123.2559
+		},
+		{
+			"rooms_shortname": "EOSM",
+			"maxSeats": 50,
+			"minSeats": 50,
+			"minLat": 49.26228,
+			"maxLat": 49.26228,
+			"minLon": -123.25198,
+			"maxLon": -123.25198
+		},
+		{
+			"rooms_shortname": "UCLL",
+			"maxSeats": 55,
+			"minSeats": 30,
+			"minLat": 49.26867,
+			"maxLat": 49.26867,
+			"minLon": -123.25692,
+			"maxLon": -123.25692
+		},
+		{
+			"rooms_shortname": "FORW",
+			"maxSeats": 63,
+			"minSeats": 35,
+			"minLat": 49.26176,
+			"maxLat": 49.26176,
+			"minLon": -123.25179,
+			"maxLon": -123.25179
+		},
+		{
+			"rooms_shortname": "SPPH",
+			"maxSeats": 66,
+			"minSeats": 12,
+			"minLat": 49.2642,
+			"maxLat": 49.2642,
+			"minLon": -123.24842,
+			"maxLon": -123.24842
+		},
+		{
+			"rooms_shortname": "BRKX",
+			"maxSeats": 70,
+			"minSeats": 24,
+			"minLat": 49.26862,
+			"maxLat": 49.26862,
+			"minLon": -123.25237,
+			"maxLon": -123.25237
+		},
+		{
+			"rooms_shortname": "ORCH",
+			"maxSeats": 72,
+			"minSeats": 16,
+			"minLat": 49.26048,
+			"maxLat": 49.26048,
+			"minLon": -123.24944,
+			"maxLon": -123.24944
+		},
+		{
+			"rooms_shortname": "LASR",
+			"maxSeats": 80,
+			"minSeats": 20,
+			"minLat": 49.26767,
+			"maxLat": 49.26767,
+			"minLon": -123.25583,
+			"maxLon": -123.25583
+		},
+		{
+			"rooms_shortname": "ALRD",
+			"maxSeats": 94,
+			"minSeats": 20,
+			"minLat": 49.2699,
+			"maxLat": 49.2699,
+			"minLon": -123.25318,
+			"maxLon": -123.25318
+		},
+		{
+			"rooms_shortname": "CEME",
+			"maxSeats": 100,
+			"minSeats": 22,
+			"minLat": 49.26273,
+			"maxLat": 49.26273,
+			"minLon": -123.24894,
+			"maxLon": -123.24894
+		},
+		{
+			"rooms_shortname": "IONA",
+			"maxSeats": 100,
+			"minSeats": 50,
+			"minLat": 49.27106,
+			"maxLat": 49.27106,
+			"minLon": -123.25042,
+			"maxLon": -123.25042
+		},
+		{
+			"rooms_shortname": "MATX",
+			"maxSeats": 106,
+			"minSeats": 106,
+			"minLat": 49.266089,
+			"maxLat": 49.266089,
+			"minLon": -123.254816,
+			"maxLon": -123.254816
+		},
+		{
+			"rooms_shortname": "MCLD",
+			"maxSeats": 136,
+			"minSeats": 40,
+			"minLat": 49.26176,
+			"maxLat": 49.26176,
+			"minLon": -123.24935,
+			"maxLon": -123.24935
+		},
+		{
+			"rooms_shortname": "AERL",
+			"maxSeats": 144,
+			"minSeats": 144,
+			"minLat": 49.26372,
+			"maxLat": 49.26372,
+			"minLon": -123.25099,
+			"maxLon": -123.25099
+		},
+		{
+			"rooms_shortname": "IBLC",
+			"maxSeats": 154,
+			"minSeats": 8,
+			"minLat": 49.26766,
+			"maxLat": 49.26766,
+			"minLon": -123.2521,
+			"maxLon": -123.2521
+		},
+		{
+			"rooms_shortname": "FRDM",
+			"maxSeats": 160,
+			"minSeats": 160,
+			"minLat": 49.26541,
+			"maxLat": 49.26541,
+			"minLon": -123.24608,
+			"maxLon": -123.24608
+		},
+		{
+			"rooms_shortname": "DMP",
+			"maxSeats": 160,
+			"minSeats": 40,
+			"minLat": 49.26125,
+			"maxLat": 49.26125,
+			"minLon": -123.24807,
+			"maxLon": -123.24807
+		},
+		{
+			"rooms_shortname": "SWNG",
+			"maxSeats": 190,
+			"minSeats": 27,
+			"minLat": 49.26293,
+			"maxLat": 49.26293,
+			"minLon": -123.25431,
+			"maxLon": -123.25431
+		},
+		{
+			"rooms_shortname": "CHBE",
+			"maxSeats": 200,
+			"minSeats": 60,
+			"minLat": 49.26228,
+			"maxLat": 49.26228,
+			"minLon": -123.24718,
+			"maxLon": -123.24718
+		},
+		{
+			"rooms_shortname": "MCML",
+			"maxSeats": 200,
+			"minSeats": 6,
+			"minLat": 49.26114,
+			"maxLat": 49.26114,
+			"minLon": -123.25027,
+			"maxLon": -123.25027
+		},
+		{
+			"rooms_shortname": "LSK",
+			"maxSeats": 205,
+			"minSeats": 42,
+			"minLat": 49.26545,
+			"maxLat": 49.26545,
+			"minLon": -123.25533,
+			"maxLon": -123.25533
+		},
+		{
+			"rooms_shortname": "MATH",
+			"maxSeats": 224,
+			"minSeats": 48,
+			"minLat": 49.266463,
+			"maxLat": 49.266463,
+			"minLon": -123.255534,
+			"maxLon": -123.255534
+		},
+		{
+			"rooms_shortname": "GEOG",
+			"maxSeats": 225,
+			"minSeats": 21,
+			"minLat": 49.26605,
+			"maxLat": 49.26605,
+			"minLon": -123.25623,
+			"maxLon": -123.25623
+		},
+		{
+			"rooms_shortname": "BIOL",
+			"maxSeats": 228,
+			"minSeats": 16,
+			"minLat": 49.26479,
+			"maxLat": 49.26479,
+			"minLon": -123.25249,
+			"maxLon": -123.25249
+		},
+		{
+			"rooms_shortname": "PHRM",
+			"maxSeats": 236,
+			"minSeats": 7,
+			"minLat": 49.26229,
+			"maxLat": 49.26229,
+			"minLon": -123.24342,
+			"maxLon": -123.24342
+		},
+		{
+			"rooms_shortname": "FSC",
+			"maxSeats": 250,
+			"minSeats": 18,
+			"minLat": 49.26044,
+			"maxLat": 49.26044,
+			"minLon": -123.24886,
+			"maxLon": -123.24886
+		},
+		{
+			"rooms_shortname": "HENN",
+			"maxSeats": 257,
+			"minSeats": 30,
+			"minLat": 49.26627,
+			"maxLat": 49.26627,
+			"minLon": -123.25374,
+			"maxLon": -123.25374
+		},
+		{
+			"rooms_shortname": "ANGU",
+			"maxSeats": 260,
+			"minSeats": 16,
+			"minLat": 49.26486,
+			"maxLat": 49.26486,
+			"minLon": -123.25364,
+			"maxLon": -123.25364
+		},
+		{
+			"rooms_shortname": "CHEM",
+			"maxSeats": 265,
+			"minSeats": 114,
+			"minLat": 49.2659,
+			"maxLat": 49.2659,
+			"minLon": -123.25308,
+			"maxLon": -123.25308
+		},
+		{
+			"rooms_shortname": "BUCH",
+			"maxSeats": 275,
+			"minSeats": 18,
+			"minLat": 49.26826,
+			"maxLat": 49.26826,
+			"minLon": -123.25468,
+			"maxLon": -123.25468
+		},
+		{
+			"rooms_shortname": "SCRF",
+			"maxSeats": 280,
+			"minSeats": 20,
+			"minLat": 49.26398,
+			"maxLat": 49.26398,
+			"minLon": -123.2531,
+			"maxLon": -123.2531
+		},
+		{
+			"rooms_shortname": "SRC",
+			"maxSeats": 299,
+			"minSeats": 299,
+			"minLat": 49.2683,
+			"maxLat": 49.2683,
+			"minLon": -123.24894,
+			"maxLon": -123.24894
+		},
+		{
+			"rooms_shortname": "WESB",
+			"maxSeats": 325,
+			"minSeats": 102,
+			"minLat": 49.26517,
+			"maxLat": 49.26517,
+			"minLon": -123.24937,
+			"maxLon": -123.24937
+		},
+		{
+			"rooms_shortname": "ESB",
+			"maxSeats": 350,
+			"minSeats": 80,
+			"minLat": 49.26274,
+			"maxLat": 49.26274,
+			"minLon": -123.25224,
+			"maxLon": -123.25224
+		},
+		{
+			"rooms_shortname": "LSC",
+			"maxSeats": 350,
+			"minSeats": 125,
+			"minLat": 49.26236,
+			"maxLat": 49.26236,
+			"minLon": -123.24494,
+			"maxLon": -123.24494
+		},
+		{
+			"rooms_shortname": "HEBB",
+			"maxSeats": 375,
+			"minSeats": 54,
+			"minLat": 49.2661,
+			"maxLat": 49.2661,
+			"minLon": -123.25165,
+			"maxLon": -123.25165
+		},
+		{
+			"rooms_shortname": "CIRS",
+			"maxSeats": 426,
+			"minSeats": 426,
+			"minLat": 49.26207,
+			"maxLat": 49.26207,
+			"minLon": -123.25314,
+			"maxLon": -123.25314
+		},
+		{
+			"rooms_shortname": "OSBO",
+			"maxSeats": 442,
+			"minSeats": 40,
+			"minLat": 49.26047,
+			"maxLat": 49.26047,
+			"minLon": -123.24467,
+			"maxLon": -123.24467
+		},
+		{
+			"rooms_shortname": "WOOD",
+			"maxSeats": 503,
+			"minSeats": 10,
+			"minLat": 49.26478,
+			"maxLat": 49.26478,
+			"minLon": -123.24673,
+			"maxLon": -123.24673
+		}
+	]
+}
