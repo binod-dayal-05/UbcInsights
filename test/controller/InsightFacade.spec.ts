@@ -26,10 +26,12 @@ describe("InsightFacade", function () {
 
 	// Declare datasets used in tests. You should add more datasets like this!
 	let sections: string;
+	let rooms: string;
 
 	before(async function () {
 		// This block runs once and loads the datasets.
 		sections = await getContentFromArchives("pair.zip");
+		rooms = await getContentFromArchives("campus.zip");
 	});
 
 	describe("AddDataset", function () {
@@ -312,6 +314,7 @@ describe("InsightFacade", function () {
 			// Will *fail* if there is a problem reading ANY dataset.
 			const loadDatasetPromises: Promise<string[]>[] = [
 				facade.addDataset("sections", sections, InsightDatasetKind.Sections),
+				facade.addDataset("rooms", rooms, InsightDatasetKind.Rooms),
 			];
 
 			try {
@@ -396,5 +399,18 @@ describe("InsightFacade", function () {
 		it("[invalid/eq_empty.json] a", checkQuery);
 		it("[invalid/and_empty.json] a", checkQuery);
 		it("[invalid/multi_key_eq.json] a", checkQuery);
+
+		it("[c2/valid/sum.json]", checkQuery);
+		it("[c2/valid/count.json]", checkQuery);
+		it("[c2/valid/max_min.json]", checkQuery);
+		it("[c2/invalid/duplicate_apply.json]", checkQuery);
+		it("[c2/invalid/apply_key_not_in_columns.json]", checkQuery);
+		it("[c2/invalid/no_group.json]", checkQuery);
+		it("[c2/invalid/apply_rule_target_key.json]", checkQuery);
+		it("[c2/invalid/invalid_transformation_op.json]", checkQuery);
+		it("[c2/invalid/order_missing_keys.json]", checkQuery);
+		it("[c2/invalid/missing_group.json]", checkQuery);
+		it("[c2/invalid/order_missing_dir.json]", checkQuery);
+		it("[c2/invalid/missing_apply.json]", checkQuery);
 	});
 });
