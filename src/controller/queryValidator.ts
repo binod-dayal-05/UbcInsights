@@ -128,22 +128,6 @@ function validateOptions(options: any, transformations?: any): boolean {
 	return true;
 }
 
-function validateKey(key: string): boolean {
-	// Key should match pattern: idstring_field
-	const match = key.match(/^([^_]+)_(.+)$/);
-	if (!match) return false;
-
-	const [, idstring, field] = match;
-
-	// idstring should not be empty or whitespace only
-	if (!idstring || /^\s*$/.test(idstring)) return false;
-
-	// field must be valid mfield or sfield
-	if (!mkeys.includes(field) && !skeys.includes(field)) return false;
-
-	return true;
-}
-
 export function extractDatasetIdFromKey(key: string): string {
 	// Key format: "courses_avg" or similar (with or without quotes)
 	const match = key.match(/^"?([^_"]+)_/);
