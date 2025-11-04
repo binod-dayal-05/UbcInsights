@@ -26,10 +26,32 @@ describe("InsightFacade", function () {
 
 	// Declare datasets used in tests. You should add more datasets like this!
 	let sections: string;
+	let rooms: string;
 
 	before(async function () {
 		// This block runs once and loads the datasets.
 		sections = await getContentFromArchives("pair.zip");
+		rooms = await getContentFromArchives("campus.zip");
+	});
+	describe("AddDatasetRooms", function () {
+		beforeEach(async function () {
+			await clearDisk();
+			facade = new InsightFacade();
+		});
+
+		it("should successfully add a rooms dataset", async function () {
+			const result = await facade.addDataset("ubc", rooms, InsightDatasetKind.Rooms);
+			expect(result).to.have.members(["ubc"]);
+		});
+
+		it("should reject when adding a sections dataset as a room dataset", async function () {
+			try {
+				const result = await facade.addDataset("ubc", sections, InsightDatasetKind.Rooms);
+				expect(result).to.have.members(["ubc"]);
+			} catch (e) {
+				expect(e).to.be.instanceOf(InsightError);
+			}
+		});
 	});
 
 	describe("AddDataset", function () {
@@ -50,7 +72,6 @@ describe("InsightFacade", function () {
 
 		it("should successfully add a dataset (first)", async function () {
 			const result = await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
-
 			expect(result).to.have.members(["ubc"]);
 		});
 
