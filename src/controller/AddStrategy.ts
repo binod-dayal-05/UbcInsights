@@ -2,6 +2,7 @@ import JSZip from "jszip";
 import Section from "./Section";
 import { IInsightFacade, InsightDataset, InsightDatasetKind, InsightError } from "./IInsightFacade";
 import fs from "fs-extra";
+import Room from "./Room";
 
 export interface AddStrategy {
 	addDataset(id: string, content: string): Promise<void>;
@@ -64,7 +65,24 @@ export class AddSectionsStrategy implements AddStrategy {
 }
 
 export class AddRoomsStrategy implements AddStrategy {
-	addDataset(id: string, content: string): Promise<void> {
-		throw new Error("Method not implemented.");
+	private async getRooms(content: string): Promise<Room[]> {
+		const db = new JSZip();
+		const rooms: Room[] = [];
+		try {
+			await db.loadAsync(content, { base64: true, createFolders: true });
+			let indexZip = db.file("index.htm");
+			if (!indexZip) throw new Error();
+			let indexString = await indexZip.async("string");
+			const parse5 = await import("parse5");
+			let index = parse5.parse(indexString);
+		} catch (e) {
+			throw new InsightError();
+		}
+
+		return rooms;
+	}
+
+	public async addDataset(id: string, content: string): Promise<void> {
+		let rooms = await this.getRooms(content);
 	}
 }
