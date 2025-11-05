@@ -1,6 +1,6 @@
 import JSZip from "jszip";
 import Section from "./Section";
-import { InsightError } from "./IInsightFacade";
+import { InsightError} from "./IInsightFacade";
 import fs from "fs-extra";
 import Room from "./Room";
 import * as parse5 from "parse5";
@@ -20,7 +20,7 @@ export class AddSectionsStrategy implements AddStrategy {
 			const courses = db.filter(function (relativePath): boolean {
 				return /^courses\/[^\/]+$/.test(relativePath); // all paths that match "courses/..." without a second /
 			});
-			if (courses.length === 0) throw new Error();
+			if (courses.length === 0) throw new Error("No courses in zip file");
 
 			for (const course of courses) {
 				const courseString = await course.async("string");
@@ -52,11 +52,11 @@ export class AddSectionsStrategy implements AddStrategy {
 	}
 
 	private async writeDatabaseToFile(sections: Section[], id: string) {
-		if (sections.length === 0) throw new InsightError();
+		if (sections.length === 0) throw new InsightError("No sections");
 		const jsonString = JSON.stringify(sections);
 		await fs.ensureDir("data");
 		let files = await fs.readdir("data");
-		if (files.includes(id + ".json")) throw new InsightError();
+		if (files.includes(id + ".json")) throw new InsightError("DB already added");
 
 		await fs.writeFile("data/" + id + ".json", jsonString);
 	}
@@ -78,7 +78,8 @@ export class AddRoomsStrategy implements AddStrategy {
 			let indexString = await indexZip.async("string");
 			let index = parse5.parse(indexString);
 			let table:DefaultTreeAdapterTypes.Element | undefined = this.traverse(index);
-			if (table === undefined) throw new Error();
+			if (table === undefined) throw new Error(" No tables found");
+			this.extractRoomsFromTable(table);
 
 		} catch (e) {
 			throw new InsightError();
@@ -107,8 +108,9 @@ export class AddRoomsStrategy implements AddStrategy {
 	private findTheRightTable(node:DefaultTreeAdapterTypes.ChildNode):DefaultTreeAdapterTypes.Element | undefined {
 		if ("childNodes" in node) {
 			if (node.tagName === "table") {
-				let td = this.findByTagName(node, "td");
-			// 	TODO: check if td has the right class, if it does, return node else keep searching
+				if (this.checkRightTable(node)) {
+					return node;
+				}
 			}
 			else {
 				for (const child of node.childNodes) {
@@ -122,6 +124,19 @@ export class AddRoomsStrategy implements AddStrategy {
 		}
 	}
 
+	private checkRightTable(table: DefaultTreeAdapterTypes.Element): boolean {
+		let td = this.findByTagName(table, "td");
+		if (td != undefined) {
+			for (const att of td.attrs) {
+				if (att.value.includes("views-field-field-building")) {
+					return true;
+				}
+			}
+			return false;
+		} else {
+			throw new Error("Table is empty");
+		}
+	}
 
 	private findByTagName(node:DefaultTreeAdapterTypes.ChildNode, name:string):DefaultTreeAdapterTypes.Element | undefined {
 		if ("childNodes" in node) {
@@ -141,8 +156,7 @@ export class AddRoomsStrategy implements AddStrategy {
 	}
 
 
-
-
-
-
+	private extractRoomsFromTable(table: DefaultTreeAdapterTypes.Element) {
+	// 	TODO
+	}
 }
