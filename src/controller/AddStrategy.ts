@@ -5,6 +5,7 @@ import fs from "fs-extra";
 import Room from "./Room";
 import * as parse5 from "parse5";
 import {DefaultTreeAdapterTypes} from "parse5";
+import Building from "./Building";
 
 
 export interface AddStrategy {
@@ -77,9 +78,10 @@ export class AddRoomsStrategy implements AddStrategy {
 			if (!indexZip) throw new Error();
 			let indexString = await indexZip.async("string");
 			let index = parse5.parse(indexString);
-			let table:DefaultTreeAdapterTypes.Element | undefined = this.traverse(index);
-			if (table === undefined) throw new Error(" No tables found");
-			this.extractRoomsFromTable(table);
+			let buildingsTable:DefaultTreeAdapterTypes.Element | undefined = this.getBuildingsTable(index);
+			if (buildingsTable === undefined) throw new Error(" No tables found");
+			this.extractBuildingsFromTable(buildingsTable);
+
 
 		} catch (e) {
 			throw new InsightError();
@@ -92,7 +94,7 @@ export class AddRoomsStrategy implements AddStrategy {
 		let rooms = await this.getRooms(content);
 	}
 
-	private traverse(node:DefaultTreeAdapterTypes.Document) {
+	private getBuildingsTable(node:DefaultTreeAdapterTypes.Document) {
 		let table: DefaultTreeAdapterTypes.Element
 		for (const nodeElement of node.childNodes) {
 			let t = this.findTheRightTable(nodeElement);
@@ -127,17 +129,13 @@ export class AddRoomsStrategy implements AddStrategy {
 	private checkRightTable(table: DefaultTreeAdapterTypes.Element): boolean {
 		let td = this.findByTagName(table, "td");
 		if (td != undefined) {
-			for (const att of td.attrs) {
-				if (att.value.includes("views-field-field-building")) {
-					return true;
-				}
-			}
-			return false;
+			return this.containsAttribute(td,"views-field-field-building");
 		} else {
 			throw new Error("Table is empty");
 		}
 	}
 
+	//Recursively searches tree and returns first node with given tagName
 	private findByTagName(node:DefaultTreeAdapterTypes.ChildNode, name:string):DefaultTreeAdapterTypes.Element | undefined {
 		if ("childNodes" in node) {
 			if (node.tagName === name) {
@@ -156,7 +154,51 @@ export class AddRoomsStrategy implements AddStrategy {
 	}
 
 
-	private extractRoomsFromTable(table: DefaultTreeAdapterTypes.Element) {
-	// 	TODO
+	private extractBuildingsFromTable(table: DefaultTreeAdapterTypes.Element) {
+		let buildings:Building[] = [];
+		let tbody = this.findByTagName(table, "tbody")
+		if (tbody === undefined) throw new Error("Table has no body");
+		for (const tbodyRow of tbody.childNodes) {
+			if ("childNodes" in tbodyRow) {
+				let building = new Building("", "", "", "")
+				for (const td of tbodyRow.childNodes) {
+					if (td.nodeName === "td") {
+						this.buildABuilding(td, building);
+					}
+				}
+				buildings.push(building);
+			}
+		}
+		console.log(buildings);
+
+	}
+
+	//Checks if a given elements attributes list includes a string
+	private containsAttribute(node: DefaultTreeAdapterTypes.Element, attr:string): boolean {
+		for (const attribute of node.attrs) {
+			if (attribute.value.includes(attr)) return true;
+		}
+		return false;
+	}
+
+	private buildABuilding(node:DefaultTreeAdapterTypes.Element, building:Building) {
+		if (this.containsAttribute(node, "views-field-field-building-address")) {
+			for (const nodeElement of node.childNodes) {
+				if (nodeElement.nodeName == '#text' && "value" in nodeElement) building.address = nodeElement.value.trim();
+			}
+		} else if (this.containsAttribute(node, "views-field-field-building-code")) {
+			for (const nodeElement of node.childNodes) {
+				if (nodeElement.nodeName == '#text' && "value" in nodeElement) building.code = nodeElement.value.trim();
+			}
+		} else if (this.containsAttribute(node, "views-field-title")) {
+			let titleElement = this.findByTagName(node, "a");
+			if (titleElement === undefined) throw new Error("Not well formed table");
+			for (const attr of titleElement.attrs) {
+				if (attr.name === "href") building.href = attr.value;
+			}
+			for (const nodeElement of titleElement.childNodes) {
+				if (nodeElement.nodeName == '#text' && "value" in nodeElement) building.title = nodeElement.value.trim();
+			}
+		}
 	}
 }
