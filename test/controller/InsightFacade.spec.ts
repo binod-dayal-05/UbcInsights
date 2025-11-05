@@ -52,6 +52,18 @@ describe("InsightFacade", function () {
 				expect(e).to.be.instanceOf(InsightError);
 			}
 		});
+
+		it("should reject duplicate id", async function () {
+			try {
+				const result = await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
+				expect(result).to.contain("ubc");
+				await facade.addDataset("ubc", rooms, InsightDatasetKind.Rooms);
+				expect.fail("Should have thrown!");
+			} catch (err) {
+				expect(err).to.be.instanceOf(InsightError);
+			}
+		});
+
 	});
 
 	describe("AddDataset", function () {

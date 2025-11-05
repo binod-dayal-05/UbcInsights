@@ -1,8 +1,11 @@
 import JSZip from "jszip";
 import Section from "./Section";
-import { IInsightFacade, InsightDataset, InsightDatasetKind, InsightError } from "./IInsightFacade";
+import { InsightError } from "./IInsightFacade";
 import fs from "fs-extra";
 import Room from "./Room";
+import * as parse5 from "parse5";
+import {DefaultTreeAdapterTypes} from "parse5";
+
 
 export interface AddStrategy {
 	addDataset(id: string, content: string): Promise<void>;
@@ -73,8 +76,10 @@ export class AddRoomsStrategy implements AddStrategy {
 			let indexZip = db.file("index.htm");
 			if (!indexZip) throw new Error();
 			let indexString = await indexZip.async("string");
-			const parse5 = await import("parse5");
 			let index = parse5.parse(indexString);
+			let table:DefaultTreeAdapterTypes.Element | undefined = this.traverse(index);
+			if (table === undefined) throw new Error();
+
 		} catch (e) {
 			throw new InsightError();
 		}
@@ -85,4 +90,59 @@ export class AddRoomsStrategy implements AddStrategy {
 	public async addDataset(id: string, content: string): Promise<void> {
 		let rooms = await this.getRooms(content);
 	}
+
+	private traverse(node:DefaultTreeAdapterTypes.Document) {
+		let table: DefaultTreeAdapterTypes.Element
+		for (const nodeElement of node.childNodes) {
+			let t = this.findTheRightTable(nodeElement);
+			if (t != undefined) {
+				table = t;
+				return table;
+			}
+		}
+		return;
+	}
+
+
+	private findTheRightTable(node:DefaultTreeAdapterTypes.ChildNode):DefaultTreeAdapterTypes.Element | undefined {
+		if ("childNodes" in node) {
+			if (node.tagName === "table") {
+				let td = this.findByTagName(node, "td");
+			// 	TODO: check if td has the right class, if it does, return node else keep searching
+			}
+			else {
+				for (const child of node.childNodes) {
+					let e = this.findTheRightTable(child);
+					if (e != undefined) return e;
+				}
+				return;
+			}
+		} else {
+			return;
+		}
+	}
+
+
+	private findByTagName(node:DefaultTreeAdapterTypes.ChildNode, name:string):DefaultTreeAdapterTypes.Element | undefined {
+		if ("childNodes" in node) {
+			if (node.tagName === name) {
+				return node;
+			}
+			else {
+				for (const child of node.childNodes) {
+					let e = this.findByTagName(child, name)
+					if (e != undefined) return e;
+				}
+				return;
+			}
+		} else {
+			return;
+		}
+	}
+
+
+
+
+
+
 }

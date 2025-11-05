@@ -27,7 +27,7 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	public async addDataset(id: string, content: string, kind: InsightDatasetKind): Promise<string[]> {
-		let strat:AddStrategy = new AddSectionsStrategy();
+		let strat: AddStrategy = new AddSectionsStrategy();
 		if (!this.validId(id)) throw new InsightError("Invalid ID");
 		if (kind === InsightDatasetKind.Sections) {
 			// continue
