@@ -6,6 +6,7 @@ import Room from "./Room";
 import * as parse5 from "parse5";
 import {DefaultTreeAdapterTypes} from "parse5";
 import Building from "./Building";
+import GeoLocation from "./GeoLocation";
 
 
 export interface AddStrategy {
@@ -69,35 +70,71 @@ export class AddSectionsStrategy implements AddStrategy {
 }
 
 export class AddRoomsStrategy implements AddStrategy {
+	private geo:GeoLocation = new GeoLocation();
+
 	private async getRooms(content: string): Promise<Room[]> {
 		const db = new JSZip();
-		const rooms: Room[] = [];
+		let rooms: Room[] = [];
 		try {
 			await db.loadAsync(content, { base64: true, createFolders: true });
 			let indexZip = db.file("index.htm");
 			if (!indexZip) throw new Error();
 			let indexString = await indexZip.async("string");
 			let index = parse5.parse(indexString);
-			let buildingsTable:DefaultTreeAdapterTypes.Element | undefined = this.getBuildingsTable(index);
+			let buildingsTable: DefaultTreeAdapterTypes.Element | undefined = this.getBuildingsTable(index);
 			if (buildingsTable === undefined) throw new Error(" No tables found");
-			this.extractBuildingsFromTable(buildingsTable);
-
-
+			let buildings = this.extractBuildingsFromTable(buildingsTable);
+			rooms = await this.getRoomsFromBuildings(buildings, db);
 		} catch (e) {
 			throw new InsightError();
 		}
-
+		return rooms;
+	}
+	private async getRoomsFromBuildings(buildings: Building[], db:JSZip):Promise<Room[]> {
+		let rooms:Room[] = [];
+		for (const building of buildings) {
+			let location = await this.geo.getGeoLocation(building.address);
+			let path = building.href.slice(2);
+			let buildingZip = db.file(path);
+			if (!buildingZip) throw new Error("Building file doesn't exist");
+			let buildingString = await buildingZip.async("string")
+			let buildingDoc = parse5.parse(buildingString);
+			let table = this.getRoomsTable(buildingDoc)
+			if (table === undefined) continue;
+			let buildingRooms = this.extractRoomsFromTable(table);
+			for (const buildingRoom of buildingRooms) {
+				buildingRoom.fullname = building.title;
+				buildingRoom.shortname = building.code
+				buildingRoom.address = building.address;
+				buildingRoom.name = building.code + "_" + buildingRoom.number;
+				if (location?.lat && location?.lon) {
+					buildingRoom.lat = location.lat;
+					buildingRoom.lon = location.lon;
+				}
+				rooms.push(buildingRoom);
+			}
+		}
 		return rooms;
 	}
 
 	public async addDataset(id: string, content: string): Promise<void> {
 		let rooms = await this.getRooms(content);
+		await this.writeDatabaseToFile(rooms, id);
 	}
 
-	private getBuildingsTable(node:DefaultTreeAdapterTypes.Document) {
-		let table: DefaultTreeAdapterTypes.Element
+	private async writeDatabaseToFile(rooms: Room[], id: string) {
+		if (rooms.length === 0) throw new InsightError("No sections");
+		const jsonString = JSON.stringify(rooms);
+		await fs.ensureDir("data");
+		let files = await fs.readdir("data");
+		if (files.includes(id + ".json")) throw new InsightError("DB already added");
+		await fs.writeFile("data/" + id + ".json", jsonString);
+	}
+
+	private getBuildingsTable(node: DefaultTreeAdapterTypes.Document) {
+		let table: DefaultTreeAdapterTypes.Element;
 		for (const nodeElement of node.childNodes) {
-			let t = this.findTheRightTable(nodeElement);
+			let t = this.findTheRightBuildingTable(nodeElement);
 			if (t != undefined) {
 				table = t;
 				return table;
@@ -106,17 +143,27 @@ export class AddRoomsStrategy implements AddStrategy {
 		return;
 	}
 
+	private getRoomsTable(node: DefaultTreeAdapterTypes.Document) {
+		let table: DefaultTreeAdapterTypes.Element;
+		for (const nodeElement of node.childNodes) {
+			let t = this.findTheRightRoomTable(nodeElement);
+			if (t != undefined) {
+				table = t;
+				return table;
+			}
+		}
+		return;
+	}
 
-	private findTheRightTable(node:DefaultTreeAdapterTypes.ChildNode):DefaultTreeAdapterTypes.Element | undefined {
+	private findTheRightBuildingTable(node: DefaultTreeAdapterTypes.ChildNode): DefaultTreeAdapterTypes.Element | undefined {
 		if ("childNodes" in node) {
 			if (node.tagName === "table") {
-				if (this.checkRightTable(node)) {
+				if (this.checkRightBuildingTable(node)) {
 					return node;
 				}
-			}
-			else {
+			} else {
 				for (const child of node.childNodes) {
-					let e = this.findTheRightTable(child);
+					let e = this.findTheRightBuildingTable(child);
 					if (e != undefined) return e;
 				}
 				return;
@@ -126,24 +173,53 @@ export class AddRoomsStrategy implements AddStrategy {
 		}
 	}
 
-	private checkRightTable(table: DefaultTreeAdapterTypes.Element): boolean {
+	private findTheRightRoomTable(node: DefaultTreeAdapterTypes.ChildNode): DefaultTreeAdapterTypes.Element | undefined {
+		if ("childNodes" in node) {
+			if (node.tagName === "table") {
+				if (this.checkRightRoomTable(node)) {
+					return node;
+				}
+			} else {
+				for (const child of node.childNodes) {
+					let e = this.findTheRightRoomTable(child);
+					if (e != undefined) return e;
+				}
+				return;
+			}
+		} else {
+			return;
+		}
+	}
+
+	private checkRightBuildingTable(table: DefaultTreeAdapterTypes.Element): boolean {
 		let td = this.findByTagName(table, "td");
 		if (td != undefined) {
-			return this.containsAttribute(td,"views-field-field-building");
+			return this.containsAttribute(td, "views-field-field-building");
 		} else {
-			throw new Error("Table is empty");
+			return false;
+		}
+	}
+
+	private checkRightRoomTable(table: DefaultTreeAdapterTypes.Element): boolean {
+		let td = this.findByTagName(table, "td");
+		if (td != undefined) {
+			return this.containsAttribute(td, "views-field-field-room");
+		} else {
+			return false;
 		}
 	}
 
 	//Recursively searches tree and returns first node with given tagName
-	private findByTagName(node:DefaultTreeAdapterTypes.ChildNode, name:string):DefaultTreeAdapterTypes.Element | undefined {
+	private findByTagName(
+		node: DefaultTreeAdapterTypes.ChildNode,
+		name: string
+	): DefaultTreeAdapterTypes.Element | undefined {
 		if ("childNodes" in node) {
 			if (node.tagName === name) {
 				return node;
-			}
-			else {
+			} else {
 				for (const child of node.childNodes) {
-					let e = this.findByTagName(child, name)
+					let e = this.findByTagName(child, name);
 					if (e != undefined) return e;
 				}
 				return;
@@ -153,14 +229,13 @@ export class AddRoomsStrategy implements AddStrategy {
 		}
 	}
 
-
-	private extractBuildingsFromTable(table: DefaultTreeAdapterTypes.Element) {
-		let buildings:Building[] = [];
-		let tbody = this.findByTagName(table, "tbody")
+	private extractBuildingsFromTable(table: DefaultTreeAdapterTypes.Element): Building[] {
+		let buildings: Building[] = [];
+		let tbody = this.findByTagName(table, "tbody");
 		if (tbody === undefined) throw new Error("Table has no body");
 		for (const tbodyRow of tbody.childNodes) {
 			if ("childNodes" in tbodyRow) {
-				let building = new Building("", "", "", "")
+				let building = new Building("", "", "", "");
 				for (const td of tbodyRow.childNodes) {
 					if (td.nodeName === "td") {
 						this.buildABuilding(td, building);
@@ -169,26 +244,25 @@ export class AddRoomsStrategy implements AddStrategy {
 				buildings.push(building);
 			}
 		}
-		console.log(buildings);
-
+		return buildings;
 	}
 
 	//Checks if a given elements attributes list includes a string
-	private containsAttribute(node: DefaultTreeAdapterTypes.Element, attr:string): boolean {
+	private containsAttribute(node: DefaultTreeAdapterTypes.Element, attr: string): boolean {
 		for (const attribute of node.attrs) {
 			if (attribute.value.includes(attr)) return true;
 		}
 		return false;
 	}
 
-	private buildABuilding(node:DefaultTreeAdapterTypes.Element, building:Building) {
+	private buildABuilding(node: DefaultTreeAdapterTypes.Element, building: Building) {
 		if (this.containsAttribute(node, "views-field-field-building-address")) {
 			for (const nodeElement of node.childNodes) {
-				if (nodeElement.nodeName == '#text' && "value" in nodeElement) building.address = nodeElement.value.trim();
+				if (nodeElement.nodeName == "#text" && "value" in nodeElement) building.address = nodeElement.value.trim();
 			}
 		} else if (this.containsAttribute(node, "views-field-field-building-code")) {
 			for (const nodeElement of node.childNodes) {
-				if (nodeElement.nodeName == '#text' && "value" in nodeElement) building.code = nodeElement.value.trim();
+				if (nodeElement.nodeName == "#text" && "value" in nodeElement) building.code = nodeElement.value.trim();
 			}
 		} else if (this.containsAttribute(node, "views-field-title")) {
 			let titleElement = this.findByTagName(node, "a");
@@ -197,7 +271,50 @@ export class AddRoomsStrategy implements AddStrategy {
 				if (attr.name === "href") building.href = attr.value;
 			}
 			for (const nodeElement of titleElement.childNodes) {
-				if (nodeElement.nodeName == '#text' && "value" in nodeElement) building.title = nodeElement.value.trim();
+				if (nodeElement.nodeName == "#text" && "value" in nodeElement) building.title = nodeElement.value.trim();
+			}
+		}
+	}
+
+	private extractRoomsFromTable(table: DefaultTreeAdapterTypes.Element):Room[] {
+		let rooms: Room[] = [];
+		let tbody = this.findByTagName(table, "tbody");
+		if (tbody === undefined) throw new Error("Table has no body");
+		for (const tbodyRow of tbody.childNodes) {
+			if ("childNodes" in tbodyRow) {
+				let room:Room = new Room("", "", "", "", "", 0, 0 ,0, "", "", "");
+				for (const td of tbodyRow.childNodes) {
+					if (td.nodeName === "td") {
+						this.buildARoom(td, room);
+					}
+				}
+				rooms.push(room);
+			}
+		}
+		return rooms;
+	}
+
+	private buildARoom(node: DefaultTreeAdapterTypes.Element, room: Room) {
+		if (this.containsAttribute(node, "views-field views-field-field-room-capacity")) {
+			for (const nodeElement of node.childNodes) {
+				if (nodeElement.nodeName == "#text" && "value" in nodeElement) room.seats = parseInt(nodeElement.value);
+			}
+		} else if (this.containsAttribute(node, "views-field-field-room-furniture")) {
+			for (const nodeElement of node.childNodes) {
+				if (nodeElement.nodeName == "#text" && "value" in nodeElement) room.furniture = nodeElement.value.trim();
+			}
+		} else if (this.containsAttribute(node, "views-field-field-room-type")) {
+			for (const nodeElement of node.childNodes) {
+				if (nodeElement.nodeName == "#text" && "value" in nodeElement) room.type = nodeElement.value.trim();
+			}
+		} else if (this.containsAttribute(node, "views-field-field-room-number")) {
+			let titleElement = this.findByTagName(node, "a");
+			if (titleElement === undefined) throw new Error("Not well formed table");
+			for (const attr of titleElement.attrs) {
+				if (attr.name === "href") room.href = attr.value;
+			}
+			for (const nodeElement of titleElement.childNodes) {
+				if (nodeElement.nodeName == "#text" && "value" in nodeElement) room.number = nodeElement.value.trim();
 			}
 		}
 	}

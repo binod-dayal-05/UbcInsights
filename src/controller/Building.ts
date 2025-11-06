@@ -4,6 +4,7 @@ export default class Building {
 	address:string;
 	href:string;
 
+
 	constructor(
 		code:string,
 		title:string,
