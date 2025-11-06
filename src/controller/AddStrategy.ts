@@ -59,7 +59,11 @@ export class AddSectionsStrategy implements AddStrategy {
 		let files = await fs.readdir("data");
 		if (files.includes(id + ".json")) throw new InsightError("DB already added");
 
-		await fs.writeFile("data/" + id + ".json", jsonString);
+		// Write primary dataset file
+		await fs.writeFile(`data/${id}.json`, jsonString);
+		// Write metadata file to record dataset kind and row count for listDatasets()
+		const meta = { kind: "sections", numRows: sections.length };
+		await fs.writeFile(`data/${id}.meta.json`, JSON.stringify(meta));
 	}
 
 	public async addDataset(id: string, content: string): Promise<void> {
@@ -127,7 +131,11 @@ export class AddRoomsStrategy implements AddStrategy {
 		await fs.ensureDir("data");
 		let files = await fs.readdir("data");
 		if (files.includes(id + ".json")) throw new InsightError("DB already added");
-		await fs.writeFile("data/" + id + ".json", jsonString);
+		// Write primary dataset file
+		await fs.writeFile(`data/${id}.json`, jsonString);
+		// Write metadata file to record dataset kind and row count for listDatasets()
+		const meta = { kind: "rooms", numRows: rooms.length };
+		await fs.writeFile(`data/${id}.meta.json`, JSON.stringify(meta));
 	}
 
 	private getBuildingsTable(node: DefaultTreeAdapterTypes.Document) {

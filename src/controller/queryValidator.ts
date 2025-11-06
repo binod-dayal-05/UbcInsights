@@ -76,6 +76,12 @@ export function validateQuery(query: any): query is QUERY {
 function validateOptions(options: any, transformations?: any): boolean {
 	if (typeof options !== "object" || options === null) return false;
 
+	// OPTIONS must only contain allowed keys: COLUMNS (required) and ORDER (optional)
+	const allowedOptionKeys = new Set(["COLUMNS", "ORDER"]);
+	for (const key of Object.keys(options)) {
+		if (!allowedOptionKeys.has(key)) return false; // reject unknown keys like SORT
+	}
+
 	if (!("COLUMNS" in options)) return false;
 
 	if (!Array.isArray(options.COLUMNS)) return false;
