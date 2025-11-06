@@ -63,7 +63,6 @@ describe("InsightFacade", function () {
 				expect(err).to.be.instanceOf(InsightError);
 			}
 		});
-
 	});
 
 	describe("AddDataset", function () {

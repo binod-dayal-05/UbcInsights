@@ -1,13 +1,12 @@
 import JSZip from "jszip";
 import Section from "./Section";
-import { InsightError} from "./IInsightFacade";
+import { InsightError } from "./IInsightFacade";
 import fs from "fs-extra";
 import Room from "./Room";
 import * as parse5 from "parse5";
-import {DefaultTreeAdapterTypes} from "parse5";
+import { DefaultTreeAdapterTypes } from "parse5";
 import Building from "./Building";
 import GeoLocation from "./GeoLocation";
-
 
 export interface AddStrategy {
 	addDataset(id: string, content: string): Promise<void>;
@@ -70,7 +69,7 @@ export class AddSectionsStrategy implements AddStrategy {
 }
 
 export class AddRoomsStrategy implements AddStrategy {
-	private geo:GeoLocation = new GeoLocation();
+	private geo: GeoLocation = new GeoLocation();
 
 	private async getRooms(content: string): Promise<Room[]> {
 		const db = new JSZip();
@@ -90,21 +89,21 @@ export class AddRoomsStrategy implements AddStrategy {
 		}
 		return rooms;
 	}
-	private async getRoomsFromBuildings(buildings: Building[], db:JSZip):Promise<Room[]> {
-		let rooms:Room[] = [];
+	private async getRoomsFromBuildings(buildings: Building[], db: JSZip): Promise<Room[]> {
+		let rooms: Room[] = [];
 		for (const building of buildings) {
 			let location = await this.geo.getGeoLocation(building.address);
 			let path = building.href.slice(2);
 			let buildingZip = db.file(path);
 			if (!buildingZip) throw new Error("Building file doesn't exist");
-			let buildingString = await buildingZip.async("string")
+			let buildingString = await buildingZip.async("string");
 			let buildingDoc = parse5.parse(buildingString);
-			let table = this.getRoomsTable(buildingDoc)
+			let table = this.getRoomsTable(buildingDoc);
 			if (table === undefined) continue;
 			let buildingRooms = this.extractRoomsFromTable(table);
 			for (const buildingRoom of buildingRooms) {
 				buildingRoom.fullname = building.title;
-				buildingRoom.shortname = building.code
+				buildingRoom.shortname = building.code;
 				buildingRoom.address = building.address;
 				buildingRoom.name = building.code + "_" + buildingRoom.number;
 				if (location?.lat && location?.lon) {
@@ -155,7 +154,9 @@ export class AddRoomsStrategy implements AddStrategy {
 		return;
 	}
 
-	private findTheRightBuildingTable(node: DefaultTreeAdapterTypes.ChildNode): DefaultTreeAdapterTypes.Element | undefined {
+	private findTheRightBuildingTable(
+		node: DefaultTreeAdapterTypes.ChildNode
+	): DefaultTreeAdapterTypes.Element | undefined {
 		if ("childNodes" in node) {
 			if (node.tagName === "table") {
 				if (this.checkRightBuildingTable(node)) {
@@ -276,13 +277,13 @@ export class AddRoomsStrategy implements AddStrategy {
 		}
 	}
 
-	private extractRoomsFromTable(table: DefaultTreeAdapterTypes.Element):Room[] {
+	private extractRoomsFromTable(table: DefaultTreeAdapterTypes.Element): Room[] {
 		let rooms: Room[] = [];
 		let tbody = this.findByTagName(table, "tbody");
 		if (tbody === undefined) throw new Error("Table has no body");
 		for (const tbodyRow of tbody.childNodes) {
 			if ("childNodes" in tbodyRow) {
-				let room:Room = new Room("", "", "", "", "", 0, 0 ,0, "", "", "");
+				let room: Room = new Room("", "", "", "", "", 0, 0, 0, "", "", "");
 				for (const td of tbodyRow.childNodes) {
 					if (td.nodeName === "td") {
 						this.buildARoom(td, room);
