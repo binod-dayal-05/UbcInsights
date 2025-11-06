@@ -8,6 +8,12 @@ export function validateTransformations(obj: any): obj is TRANSFORMATIONS {
 	if (!("GROUP" in obj)) return false;
 	if (!("APPLY" in obj)) return false;
 
+	// Reject any extra keys beyond GROUP and APPLY
+	const allowedKeys = new Set(["GROUP", "APPLY"]);
+	for (const k of Object.keys(obj)) {
+		if (!allowedKeys.has(k)) return false;
+	}
+
 	const group = obj.GROUP;
 	const apply = obj.APPLY;
 
@@ -53,7 +59,8 @@ function validateApplyRule(obj: any): obj is APPLYRULE {
 	if (keys.length !== 1) return false;
 
 	const applykey = keys[0];
-	// applykey must not contain underscore per grammar applykey ::= [^_]+
+	// applykey must be non-empty and must not contain underscore per grammar applykey ::= [^_]+
+	if (typeof applykey !== "string" || applykey.length === 0) return false;
 	if (applykey.includes("_")) return false;
 
 	const rule = obj[applykey];
@@ -84,5 +91,7 @@ function validateApplyToken(token: string): token is APPLYTOKEN {
 }
 
 function validateKey(key: string): key is KEY {
+	// Guard against non-string inputs to prevent runtime errors downstream
+	if (typeof key !== "string") return false;
 	return validateMKey(key) || validateSKey(key);
 }

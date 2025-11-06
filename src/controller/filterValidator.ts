@@ -1,6 +1,21 @@
-import { FILTER, LOGICCOMPARISON, MCOMPARISON, SCOMPARISON, NEGATION, LOGIC, MCOMPARATOR, mkeys, skeys } from "./EBNF";
+import {
+	FILTER,
+	LOGICCOMPARISON,
+	MCOMPARISON,
+	SCOMPARISON,
+	NEGATION,
+	LOGIC,
+	MCOMPARATOR,
+	mkeys,
+	skeys,
+	sectionsMKeys,
+	roomsMKeys,
+	sectionsSKeys,
+	roomsSKeys,
+} from "./EBNF";
+import { InsightDatasetKind } from "./IInsightFacade";
 
-export function validateFilter(obj: any): obj is FILTER {
+export function validateFilter(obj: any, kind?: InsightDatasetKind): obj is FILTER {
 	if (typeof obj !== "object" || obj === null) return false;
 
 	const keys = Object.keys(obj);
@@ -8,15 +23,15 @@ export function validateFilter(obj: any): obj is FILTER {
 	// Must have exactly one top-level key (e.g., LT, IS, AND, NOT, etc.)
 	if (keys.length !== 1) return false;
 
-	if (validateLogicComparison(obj)) return true;
-	if (validateMComparison(obj)) return true;
-	if (validateSComparison(obj)) return true;
-	if (validateNegation(obj)) return true;
+	if (validateLogicComparison(obj, kind)) return true;
+	if (validateMComparison(obj, kind)) return true;
+	if (validateSComparison(obj, kind)) return true;
+	if (validateNegation(obj, kind)) return true;
 
 	return false;
 }
 
-function validateLogicComparison(obj: any): obj is LOGICCOMPARISON {
+function validateLogicComparison(obj: any, kind?: InsightDatasetKind): obj is LOGICCOMPARISON {
 	if (typeof obj !== "object" || obj === null) return false;
 
 	const logicKeys: LOGIC[] = ["AND", "OR"];
@@ -31,13 +46,13 @@ function validateLogicComparison(obj: any): obj is LOGICCOMPARISON {
 	if (!Array.isArray(filters) || filters.length === 0) return false;
 
 	for (const filter of filters) {
-		if (!validateFilter(filter)) return false;
+		if (!validateFilter(filter, kind)) return false;
 	}
 
 	return true;
 }
 
-function validateMComparison(obj: any): obj is MCOMPARISON {
+function validateMComparison(obj: any, kind?: InsightDatasetKind): obj is MCOMPARISON {
 	if (typeof obj !== "object" || obj === null) return false;
 
 	const comparators: MCOMPARATOR[] = ["LT", "GT", "EQ"];
@@ -61,12 +76,12 @@ function validateMComparison(obj: any): obj is MCOMPARISON {
 	if (typeof val !== "number") return false;
 
 	// Validate mkey format: idstring_mfield
-	if (!validateMKey(mkey)) return false;
+	if (!validateMKey(mkey, kind)) return false;
 
 	return true;
 }
 
-function validateSComparison(obj: any): obj is SCOMPARISON {
+function validateSComparison(obj: any, kind?: InsightDatasetKind): obj is SCOMPARISON {
 	if (typeof obj !== "object" || obj === null) return false;
 
 	if (!("IS" in obj)) return false;
@@ -85,7 +100,7 @@ function validateSComparison(obj: any): obj is SCOMPARISON {
 	if (typeof val !== "string") return false;
 
 	// Validate skey format: idstring_sfield
-	if (!validateSKey(key)) return false;
+	if (!validateSKey(key, kind)) return false;
 
 	// Validate wildcard format
 	if (!validateWildcard(val)) return false;
@@ -93,7 +108,7 @@ function validateSComparison(obj: any): obj is SCOMPARISON {
 	return true;
 }
 
-function validateNegation(obj: any): obj is NEGATION {
+function validateNegation(obj: any, kind?: InsightDatasetKind): obj is NEGATION {
 	if (typeof obj !== "object" || obj === null) return false;
 
 	if (!("NOT" in obj)) return false;
@@ -101,10 +116,10 @@ function validateNegation(obj: any): obj is NEGATION {
 	const keys = Object.keys(obj);
 	if (keys.length !== 1) return false;
 
-	return validateFilter(obj.NOT);
+	return validateFilter(obj.NOT, kind);
 }
 
-export function validateMKey(key: string): boolean {
+export function validateMKey(key: string, kind?: InsightDatasetKind): boolean {
 	const match = key.match(/^([^_]+)_(.+)$/);
 	if (!match) return false;
 
@@ -114,10 +129,16 @@ export function validateMKey(key: string): boolean {
 	if (!idstring || /^\s*$/.test(idstring)) return false;
 
 	// field must be valid mfield
+	if (kind === InsightDatasetKind.Sections) {
+		return sectionsMKeys.includes(field as any);
+	}
+	if (kind === InsightDatasetKind.Rooms) {
+		return roomsMKeys.includes(field as any);
+	}
 	return mkeys.includes(field);
 }
 
-export function validateSKey(key: string): boolean {
+export function validateSKey(key: string, kind?: InsightDatasetKind): boolean {
 	const match = key.match(/^([^_]+)_(.+)$/);
 	if (!match) return false;
 
@@ -127,6 +148,12 @@ export function validateSKey(key: string): boolean {
 	if (!idstring || /^\s*$/.test(idstring)) return false;
 
 	// field must be valid sfield
+	if (kind === InsightDatasetKind.Sections) {
+		return sectionsSKeys.includes(field as any);
+	}
+	if (kind === InsightDatasetKind.Rooms) {
+		return roomsSKeys.includes(field as any);
+	}
 	return skeys.includes(field);
 }
 

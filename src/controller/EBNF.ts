@@ -99,8 +99,12 @@ export type NonEmptyArray<T> = [T, ...T[]];
 
 // === CONSTANTS ===
 
-export const mkeys = ["avg", "pass", "fail", "audit", "year", "lat", "lon", "seats"];
+export const mkeys = ["avg", "pass", "fail", "audit", "year", "lat", "lon", "seats"]; // union of both kinds (legacy)
+// Per-kind key lists
+export const sectionsMKeys = ["avg", "pass", "fail", "audit", "year"] as const;
+export const roomsMKeys = ["lat", "lon", "seats"] as const;
 export const skeys = [
+	// union of both kinds (legacy)
 	"dept",
 	"id",
 	"instructor",
@@ -115,4 +119,7 @@ export const skeys = [
 	"furniture",
 	"href",
 ];
+// Per-kind SKEY lists
+export const sectionsSKeys = ["dept", "id", "instructor", "title", "uuid"] as const;
+export const roomsSKeys = ["fullname", "shortname", "number", "name", "address", "type", "furniture", "href"] as const;
 export const applyTokens = ["MAX", "MIN", "SUM", "COUNT", "AVG"];

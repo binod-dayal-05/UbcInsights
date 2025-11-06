@@ -3,15 +3,26 @@ import { validateFilter } from "./filterValidator";
 import { validateTransformations } from "./transformationValidator";
 import { InsightError } from "./IInsightFacade";
 
-export function validateQuery(query: any): query is QUERY {
+import { InsightDatasetKind } from "./IInsightFacade";
+
+export function validateQuery(query: any, kind?: InsightDatasetKind): query is QUERY {
 	if (typeof query !== "object" || query === null) return false;
 
 	// Check required keys
 	if (!("WHERE" in query)) return false;
 	if (!("OPTIONS" in query)) return false;
 
+	// Reject any extra top-level keys beyond WHERE, OPTIONS, and optional TRANSFORMATIONS
+	const allowedTopLevel = new Set(["WHERE", "OPTIONS", "TRANSFORMATIONS"]);
+	for (const k of Object.keys(query)) {
+		if (!allowedTopLevel.has(k)) return false;
+	}
+
 	// WHERE must be FILTER or empty object
-	if (!validateFilter(query.WHERE) && !(typeof query.WHERE === "object" && Object.keys(query.WHERE).length === 0)) {
+	if (
+		!validateFilter(query.WHERE, kind) &&
+		!(typeof query.WHERE === "object" && Object.keys(query.WHERE).length === 0)
+	) {
 		return false;
 	}
 
@@ -121,6 +132,11 @@ function validateOptions(options: any, transformations?: any): boolean {
 			// object form { dir: DIRECTION, keys: KEY_LIST }
 			if (typeof order !== "object" || order === null) return false;
 			if (!("dir" in order) || !("keys" in order)) return false;
+			// Reject any extra keys in ORDER beyond 'dir' and 'keys'
+			const allowedOrderKeys = new Set(["dir", "keys"]);
+			for (const ok of Object.keys(order)) {
+				if (!allowedOrderKeys.has(ok)) return false;
+			}
 			if (!(order.dir === "UP" || order.dir === "DOWN")) return false;
 			if (!Array.isArray(order.keys) || order.keys.length === 0) return false;
 			for (const k of order.keys) {

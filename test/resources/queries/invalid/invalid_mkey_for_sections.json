@@ -1,0 +1,18 @@
+{
+	"title": "invalid_mkey_for_sections",
+	"input": {
+		"WHERE": {
+			"GT": {
+				"sections_lat": 40
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections_lat"
+			],
+			"ORDER": "sections_lat"
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}
