@@ -1,0 +1,123 @@
+{
+	"title": "sum_rounding",
+	"input": {
+		"WHERE": {
+			"AND": [
+				{
+					"IS": {
+						"rooms_furniture": "*Tables*"
+					}
+				},
+				{
+					"GT": {
+						"rooms_seats": 100
+					}
+				}
+			]
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"rooms_shortname",
+				"rooms_lat",
+				"sumLat"
+			],
+			"ORDER": {
+				"dir": "UP",
+				"keys": [
+					"rooms_lat"
+				]
+			}
+		},
+		"TRANSFORMATIONS": {
+			"GROUP": [
+				"rooms_shortname",
+				"rooms_lat"
+			],
+			"APPLY": [
+				{
+					"sumLat": {
+						"SUM": "rooms_lat"
+					}
+				}
+			]
+		}
+	},
+	"errorExpected": false,
+	"expected": [
+		{
+			"rooms_shortname": "OSBO",
+			"rooms_lat": 49.26047,
+			"sumLat": 49.26
+		},
+		{
+			"rooms_shortname": "DMP",
+			"rooms_lat": 49.26125,
+			"sumLat": 98.52
+		},
+		{
+			"rooms_shortname": "MCLD",
+			"rooms_lat": 49.26176,
+			"sumLat": 98.52
+		},
+		{
+			"rooms_shortname": "CHBE",
+			"rooms_lat": 49.26228,
+			"sumLat": 49.26
+		},
+		{
+			"rooms_shortname": "PHRM",
+			"rooms_lat": 49.26229,
+			"sumLat": 98.52
+		},
+		{
+			"rooms_shortname": "LSC",
+			"rooms_lat": 49.26236,
+			"sumLat": 147.79
+		},
+		{
+			"rooms_shortname": "SWNG",
+			"rooms_lat": 49.26293,
+			"sumLat": 197.05
+		},
+		{
+			"rooms_shortname": "WOOD",
+			"rooms_lat": 49.26478,
+			"sumLat": 147.79
+		},
+		{
+			"rooms_shortname": "ANGU",
+			"rooms_lat": 49.26486,
+			"sumLat": 49.26
+		},
+		{
+			"rooms_shortname": "FRDM",
+			"rooms_lat": 49.26541,
+			"sumLat": 49.27
+		},
+		{
+			"rooms_shortname": "LSK",
+			"rooms_lat": 49.26545,
+			"sumLat": 98.53
+		},
+		{
+			"rooms_shortname": "HEBB",
+			"rooms_lat": 49.2661,
+			"sumLat": 49.27
+		},
+		{
+			"rooms_shortname": "IBLC",
+			"rooms_lat": 49.26766,
+			"sumLat": 98.54
+		},
+		{
+			"rooms_shortname": "BUCH",
+			"rooms_lat": 49.26826,
+			"sumLat": 98.54
+		},
+		{
+			"rooms_shortname": "SRC",
+			"rooms_lat": 49.2683,
+			"sumLat": 147.8
+		}
+	]
+}

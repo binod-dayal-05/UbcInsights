@@ -13,11 +13,6 @@ export function executeQuery(query: QUERY, dataset: any[]): any[] {
 		results = dataset.filter((item) => applyFilter(query.WHERE, item));
 	}
 
-	// Check result size before proceeding
-	if (results.length > 5000) {
-		throw new ResultTooLargeError("Query result exceeds 5000 rows");
-	}
-
 	// If TRANSFORMATIONS present, apply them BEFORE projection as per spec
 	let working: any[] = results;
 	if (query.TRANSFORMATIONS) {
@@ -63,6 +58,11 @@ export function executeQuery(query: QUERY, dataset: any[]): any[] {
 				return 0;
 			});
 		}
+	}
+
+	// Check result size before proceeding
+	if (projected.length > 5000) {
+		throw new ResultTooLargeError("Query result exceeds 5000 rows");
 	}
 
 	return projected;

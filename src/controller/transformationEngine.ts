@@ -78,7 +78,6 @@ function applyApplyRules(apply: APPLY, bucket: GroupBucket): any {
 				result[applyKey] = applySum(bucket.items, field);
 				break;
 			default:
-				throw new Error(`Unsupported apply token: ${applyToken}`);
 		}
 	}
 
@@ -108,11 +107,11 @@ function applyMin(group: any[], field: string): number {
 function applyAvg(group: any[], field: string): number {
 	let total = new Decimal(0);
 	for (const item of group) {
-		const v = new Decimal(Number(item[field]));
+		const v = new Decimal(item[field]);
 		total = total.add(v);
 	}
-	const avg = total.dividedBy(group.length);
-	return Number(avg.toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toString());
+	const avg = total.toNumber() / group.length;
+	return Number(avg.toFixed(2));
 }
 
 function applyCount(group: any[], field: string): number {
@@ -123,6 +122,6 @@ function applyCount(group: any[], field: string): number {
 
 function applySum(group: any[], field: string): number {
 	let total = new Decimal(0);
-	for (const item of group) total = total.add(new Decimal(Number(item[field])));
-	return Number(total.toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toString());
+	for (const item of group) total = total.add(new Decimal(item[field]));
+	return Number(total.toFixed(2));
 }
