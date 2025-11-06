@@ -471,6 +471,8 @@ describe("InsightFacade", function () {
 		it("[c2/valid/sum.json]", checkQuery);
 		it("[c2/valid/count.json]", checkQuery);
 		it("[c2/valid/max_min.json]", checkQuery);
+		it("[c2/valid/sum_rounding.json]", checkQuery);
+		it("[c2/valid/avg_rounding.json]", checkQuery);
 		it("[c2/invalid/duplicate_apply.json]", checkQuery);
 		it("[c2/invalid/keys_in_columns_present_in_apply.json]", checkQuery);
 		it("[c2/invalid/invalid_key_type_in_avg.json]", checkQuery);
