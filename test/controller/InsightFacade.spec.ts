@@ -276,17 +276,52 @@ describe("InsightFacade", function () {
 	});
 
 	describe("ListDataset", function () {
+		beforeEach(async function () {
+			await clearDisk();
+			facade = new InsightFacade();
+		});
+
 		it("should list all dataset", async function () {
 			try {
 				await facade.addDataset("ubc1", sections, InsightDatasetKind.Sections);
 				await facade.addDataset("ubc2", sections, InsightDatasetKind.Sections);
 				const datasets = await facade.listDatasets();
 
-				for (const dataset of datasets) {
-					expect(dataset).to.have.property("id");
-					expect(dataset).to.have.property("kind");
-					expect(dataset).to.have.property("numRows");
-				}
+				expect(datasets).to.deep.equal([
+					{
+						id: "ubc1",
+						kind: InsightDatasetKind.Sections,
+						numRows: 64612,
+					},
+					{
+						id: "ubc2",
+						kind: InsightDatasetKind.Sections,
+						numRows: 64612,
+					},
+				]);
+			} catch (_err) {
+				expect.fail("Should not have thrown!");
+			}
+		});
+
+		it("should list all dataset rooms", async function () {
+			try {
+				await facade.addDataset("rooms1", rooms, InsightDatasetKind.Rooms);
+				await facade.addDataset("rooms2", rooms, InsightDatasetKind.Rooms);
+				const datasets = await facade.listDatasets();
+
+				expect(datasets).to.deep.equal([
+					{
+						id: "rooms1",
+						kind: InsightDatasetKind.Rooms,
+						numRows: 364,
+					},
+					{
+						id: "rooms2",
+						kind: InsightDatasetKind.Rooms,
+						numRows: 364,
+					},
+				]);
 			} catch (_err) {
 				expect.fail("Should not have thrown!");
 			}
@@ -431,17 +466,31 @@ describe("InsightFacade", function () {
 		it("[invalid/and_empty.json] a", checkQuery);
 		it("[invalid/multi_key_eq.json] a", checkQuery);
 
+		it("[c2/valid/valid_key_type_in_count.json]", checkQuery);
+		it("[c2/valid/valid_key_type_in_count_num.json]", checkQuery);
 		it("[c2/valid/sum.json]", checkQuery);
 		it("[c2/valid/count.json]", checkQuery);
 		it("[c2/valid/max_min.json]", checkQuery);
 		it("[c2/invalid/duplicate_apply.json]", checkQuery);
+		it("[c2/invalid/keys_in_columns_present_in_apply.json]", checkQuery);
+		it("[c2/invalid/invalid_key_type_in_avg.json]", checkQuery);
+		it("[c2/invalid/invalid_key_in_options.json]", checkQuery);
+		it("[c2/invalid/options_invalid_keys.json]", checkQuery);
 		it("[c2/invalid/apply_key_not_in_columns.json]", checkQuery);
 		it("[c2/invalid/no_group.json]", checkQuery);
 		it("[c2/invalid/apply_rule_target_key.json]", checkQuery);
 		it("[c2/invalid/invalid_transformation_op.json]", checkQuery);
+		it("[c2/invalid/order_keys_must_be_in_cols.json]", checkQuery);
+		it("[c2/invalid/invalid_key_type_in_sum.json]", checkQuery);
 		it("[c2/invalid/order_missing_keys.json]", checkQuery);
+		it("[c2/invalid/invalid_key_in_columns.json]", checkQuery);
 		it("[c2/invalid/missing_group.json]", checkQuery);
+		it("[c2/invalid/invalid_key_type_in_max.json]", checkQuery);
+		it("[c2/invalid/invalid_key_type_in_min.json]", checkQuery);
+		it("[c2/invalid/group_non_empty_array.json]", checkQuery);
+		it("[c2/invalid/keys_in_columns_must_be_present_in_grp_apply.json]", checkQuery);
 		it("[c2/invalid/order_missing_dir.json]", checkQuery);
+		it("[c2/invalid/options_missing_columns.json]", checkQuery);
 		it("[c2/invalid/missing_apply.json]", checkQuery);
 	});
 });

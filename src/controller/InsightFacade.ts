@@ -7,11 +7,9 @@ import {
 	NotFoundError,
 	ResultTooLargeError,
 } from "./IInsightFacade";
-import Section from "./Section";
 import { validateQuery, extractDatasetIdFromKey } from "./queryValidator";
 import { QUERY } from "./EBNF";
 import { executeQuery } from "./queryEngine";
-import JSZip from "jszip";
 import { AddStrategy, AddSectionsStrategy, AddRoomsStrategy } from "./AddStrategy";
 import fs from "fs-extra";
 /**
@@ -46,19 +44,11 @@ export default class InsightFacade implements IInsightFacade {
 		let files = await fs.readdir("data");
 
 		for (const file of files) {
-			returnArray.push(file.slice(0, -5));
+			if (file.endsWith(".json") && !file.endsWith(".meta.json")) {
+				returnArray.push(file.slice(0, -5));
+			}
 		}
 		return returnArray;
-	}
-
-	private async writeDatabaseToFile(sections: Section[], id: string) {
-		if (sections.length === 0) throw new InsightError();
-		const jsonString = JSON.stringify(sections);
-		await fs.ensureDir("data");
-		let files = await fs.readdir("data");
-		if (files.includes(id + ".json")) throw new InsightError();
-
-		await fs.writeFile("data/" + id + ".json", jsonString);
 	}
 
 	public async removeDataset(id: string): Promise<string> {
@@ -66,11 +56,16 @@ export default class InsightFacade implements IInsightFacade {
 			if (!this.validId(id)) throw new InsightError("Invalid ID");
 
 			const filePath = `data/${id}.json`;
+			const metaPath = `data/${id}.meta.json`;
 			const files = await fs.readdir("data");
 
 			if (!files.includes(`${id}.json`)) throw new NotFoundError(`Dataset with id ${id} not found`);
 
 			await fs.remove(filePath);
+			// Remove metadata if present
+			if (await fs.pathExists(metaPath)) {
+				await fs.remove(metaPath);
+			}
 			return id;
 		} catch (err: any) {
 			throw err;
@@ -125,16 +120,30 @@ export default class InsightFacade implements IInsightFacade {
 		const files = await fs.readdir("data");
 
 		for (const file of files) {
-			if (file.endsWith(".json")) {
+			// consider only primary dataset files, ignore metadata sidecars
+			if (file.endsWith(".json") && !file.endsWith(".meta.json")) {
 				const id = file.slice(0, -5);
-				const fileData = await fs.readFile(`data/${file}`, "utf8");
-				const sections = JSON.parse(fileData);
 
-				datasets.push({
-					id,
-					kind: InsightDatasetKind.Sections,
-					numRows: sections.length,
-				});
+				const metaPath = `data/${id}.meta.json`;
+				let kind: InsightDatasetKind = InsightDatasetKind.Sections;
+				let numRows = 0;
+
+				if (await fs.pathExists(metaPath)) {
+					try {
+						const metaRaw = await fs.readFile(metaPath, "utf8");
+						const meta = JSON.parse(metaRaw);
+						if (meta && typeof meta.kind === "string") {
+							kind = meta.kind === "rooms" ? InsightDatasetKind.Rooms : InsightDatasetKind.Sections;
+						}
+						if (typeof meta.numRows === "number") {
+							numRows = meta.numRows;
+						}
+					} catch {
+						// ignore malformed meta and fall back
+					}
+				}
+
+				datasets.push({ id, kind, numRows });
 			}
 		}
 
