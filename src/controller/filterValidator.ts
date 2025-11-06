@@ -104,7 +104,7 @@ function validateNegation(obj: any): obj is NEGATION {
 	return validateFilter(obj.NOT);
 }
 
-function validateMKey(key: string): boolean {
+export function validateMKey(key: string): boolean {
 	const match = key.match(/^([^_]+)_(.+)$/);
 	if (!match) return false;
 
@@ -117,7 +117,7 @@ function validateMKey(key: string): boolean {
 	return mkeys.includes(field);
 }
 
-function validateSKey(key: string): boolean {
+export function validateSKey(key: string): boolean {
 	const match = key.match(/^([^_]+)_(.+)$/);
 	if (!match) return false;
 
