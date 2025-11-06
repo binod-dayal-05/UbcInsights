@@ -1,0 +1,18 @@
+{
+	"title": "invalid_skey_for_sections",
+	"input": {
+		"WHERE": {
+			"IS": {
+				"sections_furniture": "*Tables*"
+			}
+		},
+		"OPTIONS": {
+			"COLUMNS": [
+				"sections_furniture"
+			],
+			"ORDER": "sections_furniture"
+		}
+	},
+	"errorExpected": true,
+	"expected": "InsightError"
+}

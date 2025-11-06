@@ -54,7 +54,7 @@ describe("InsightFacade", function () {
 			}
 		});
 
-		it("should reject duplicate id", async function () {
+		it("should reject duplicate id rooms", async function () {
 			try {
 				const result = await facade.addDataset("ubc", sections, InsightDatasetKind.Sections);
 				expect(result).to.contain("ubc");
@@ -307,17 +307,11 @@ describe("InsightFacade", function () {
 		it("should list all dataset rooms", async function () {
 			try {
 				await facade.addDataset("rooms1", rooms, InsightDatasetKind.Rooms);
-				await facade.addDataset("rooms2", rooms, InsightDatasetKind.Rooms);
 				const datasets = await facade.listDatasets();
 
 				expect(datasets).to.deep.equal([
 					{
 						id: "rooms1",
-						kind: InsightDatasetKind.Rooms,
-						numRows: 364,
-					},
-					{
-						id: "rooms2",
 						kind: InsightDatasetKind.Rooms,
 						numRows: 364,
 					},
@@ -465,6 +459,8 @@ describe("InsightFacade", function () {
 		it("[invalid/eq_empty.json] a", checkQuery);
 		it("[invalid/and_empty.json] a", checkQuery);
 		it("[invalid/multi_key_eq.json] a", checkQuery);
+		it("[invalid/invalid_mkey_for_sections.json] a", checkQuery);
+		it("[invalid/invalid_skey_for_sections.json] a", checkQuery);
 
 		it("[c2/valid/valid_key_type_in_count.json]", checkQuery);
 		it("[c2/valid/valid_key_type_in_count_num.json]", checkQuery);

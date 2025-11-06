@@ -73,7 +73,7 @@ export default class InsightFacade implements IInsightFacade {
 	}
 
 	public async performQuery(query: unknown): Promise<InsightResult[]> {
-		// Step 1: Validate query
+		// Step 1: Validate query (with kind-aware key validation if inferred)
 		if (!validateQuery(query)) {
 			throw new InsightError("Invalid query structure.");
 		}
@@ -94,6 +94,10 @@ export default class InsightFacade implements IInsightFacade {
 
 		if (!datasetInfo) {
 			throw new InsightError(`Dataset "${datasetId}" not found`);
+		}
+
+		if (!validateQuery(query, datasetInfo.kind)) {
+			throw new InsightError("Invalid query structure.");
 		}
 
 		// Step 4: Load dataset from disk
