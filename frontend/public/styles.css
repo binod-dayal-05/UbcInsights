@@ -1,0 +1,79 @@
+body {
+	font-family: Arial, sans-serif;
+	max-width: 900px;
+	margin: 0 auto;
+	padding: 16px;
+	background: #f3f3f3;
+}
+
+h1 {
+	text-align: center;
+}
+
+section {
+	background: white;
+	padding: 12px 16px;
+	margin-top: 16px;
+	border-radius: 4px;
+	border: 1px solid #ddd;
+}
+
+button {
+	margin-left: 8px;
+}
+
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin-top: 8px;
+}
+
+label {
+	font-size: 14px;
+}
+
+input[type="text"] {
+	margin-left: 4px;
+}
+
+.status {
+	margin-top: 6px;
+	font-size: 13px;
+	min-height: 16px;
+}
+
+.status.error {
+	color: #b91c1c;
+}
+
+.status.ok {
+	color: #15803d;
+}
+
+.dataset-item {
+	padding: 4px 0;
+	border-bottom: 1px solid #eee;
+	font-size: 14px;
+}
+
+.insight-block {
+	margin-top: 12px;
+	border-top: 1px solid #eee;
+	padding-top: 8px;
+}
+
+.insight-title {
+	font-weight: bold;
+	margin-bottom: 4px;
+	text-align: center;
+}
+
+canvas {
+	margin-top: 8px;
+}
+
+.chart-scroll {
+	overflow-x: auto;
+}

@@ -1,3 +1,21 @@
+# InsightUBC – Sections Insights
+
+## Starting the server
+
+1. Make sure you have Node and yarn installed.
+2. In the project root, install dependencies via `yarn install`
+3. `yarn build`, then `yarn start`
+
+## Exploring the application
+4. Open the frontend using `start frontend/public/index.html` on Windows, or `open frontend/public/index.html` on Mac. Alternatively you can open index.html however you usually do it (double clicking on it in the folder).
+5. Upload a valid dataset with a valid id in the "Add dataset" section.
+6. View all added datasets in the "Datasets" section.
+7. Remove datasets via their id in the "Remove dataset" section.
+8. View all insights in the "Insights" section. There are 3 plots; Average grade by department, Number of sections by department, and Average grade by year.
+
+
+---
+
 # CPSC 310 Project Repository
 
 This repository contains starter code for the class project.
