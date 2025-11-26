@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<title>InsightUBC Sections</title>
+		<link rel="stylesheet" href="styles.css" />
+	</head>
+	<body>
+		<h1>InsightUBC: Section Insights</h1>
+
+		<section>
+			<h2>Add dataset</h2>
+			<div class="row">
+				<label>
+					Id:
+					<input id="add-id" type="text" placeholder="e.g. sections" />
+				</label>
+				<label>
+					Zip file:
+					<input id="add-file" type="file" accept=".zip" />
+				</label>
+				<button id="add-btn">Upload</button>
+			</div>
+			<div id="add-status" class="status"></div>
+		</section>
+
+		<section>
+			<h2>Datasets</h2>
+			<button id="refresh-btn">Refresh</button>
+			<div id="datasets"></div>
+		</section>
+
+		<section>
+			<h2>Remove dataset</h2>
+			<div class="row">
+				<label>
+					Id:
+					<input id="remove-id" type="text" placeholder="e.g. sections" />
+				</label>
+				<button id="remove-btn">Remove</button>
+			</div>
+			<div id="remove-status" class="status"></div>
+		</section>
+
+		<section>
+			<h2>Insights</h2>
+			<div id="insights"></div>
+		</section>
+
+		<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+		<script src="app.js"></script>
+	</body>
+</html>

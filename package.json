@@ -19,7 +19,7 @@
 		"parse5": "8.0.0"
 	},
 	"devDependencies": {
-		"@tsconfig/node24": "24.0.1",
+		"@tsconfig/node24": "^24.0.1",
 		"@types/chai": "4.3.0",
 		"@types/chai-as-promised": "7.1.4",
 		"@types/cors": "2.8.19",
@@ -53,6 +53,7 @@
 		"lint:check": "eslint src test --ext .ts",
 		"lint:fix": "eslint src test --ext .ts --fix",
 		"prettier:check": "prettier src/**/*.ts test/**/*.ts --check",
-		"prettier:fix": "prettier src/**/*.ts test/**/*.ts --write"
+		"prettier:fix": "prettier src/**/*.ts test/**/*.ts --write",
+		"start": "ts-node src/App.ts"
 	}
 }
