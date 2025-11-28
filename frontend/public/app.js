@@ -301,11 +301,13 @@ async function showInsights(datasets) {
 			const deptRows = deptRes.result || [];
 			const yearRows = yearRes.result || [];
 
-			const sortedDept = deptRows.slice().sort((a, b) => b["countSections"] - a["countSections"]);
+			const sortedByAvg = deptRows.slice().sort((a, b) => b["avgGrade"] - a["avgGrade"]);
+			const deptAvgLabels = sortedByAvg.map((row) => row[dataset.id + "_dept"]);
+			const deptAvgValues = sortedByAvg.map((row) => row["avgGrade"]);
 
-			const deptLabels = sortedDept.map((row) => row[dataset.id + "_dept"]);
-			const deptAvg = sortedDept.map((row) => row["avgGrade"]);
-			const deptCount = sortedDept.map((row) => row["countSections"]);
+			const sortedByCount = deptRows.slice().sort((a, b) => b["countSections"] - a["countSections"]);
+			const deptCountLabels = sortedByCount.map((row) => row[dataset.id + "_dept"]);
+			const deptCountValues = sortedByCount.map((row) => row["countSections"]);
 
 			const sortedYear = yearRows.slice().sort((a, b) => a[dataset.id + "_year"] - b[dataset.id + "_year"]);
 			const yearLabels = sortedYear.map((row) => String(row[dataset.id + "_year"]));
@@ -313,8 +315,8 @@ async function showInsights(datasets) {
 
 			msg.textContent = "";
 
-			drawBarChart(deptAvgChart.canvas, deptLabels, deptAvg, "Average grade by department");
-			drawBarChart(deptCountChart.canvas, deptLabels, deptCount, "Number of sections by department");
+			drawBarChart(deptAvgChart.canvas, deptAvgLabels, deptAvgValues, "Average grade by department");
+			drawBarChart(deptCountChart.canvas, deptCountLabels, deptCountValues, "Number of sections by department");
 			drawLineChart(yearAvgChart.canvas, yearLabels, yearAvg, "Average grade by year");
 		} catch (e) {
 			msg.textContent = "Could not load insights: " + e;
