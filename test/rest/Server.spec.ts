@@ -31,6 +31,28 @@ describe("Server tests", function () {
 		expect(res.body.result).to.include("sections");
 	});
 
+	it("can remove a dataset", async function () {
+		const zipBuffer = fs.readFileSync("./test/resources/archives/pair.zip");
+
+		const addRes = await client
+			.put("/dataset/tempSections/sections")
+			.set("Content-Type", "application/octet-stream")
+			.send(zipBuffer);
+
+		expect(addRes.status).to.equal(200);
+
+		const res = await client.delete("/dataset/tempSections");
+
+		expect(res.status).to.equal(200);
+		expect(res.body).to.have.property("result");
+		expect(res.body.result).to.equal("tempSections");
+
+		const listRes = await client.get("/datasets");
+		expect(listRes.status).to.equal(200);
+		const ids = listRes.body.result.map((item: any) => item.id);
+		expect(ids).to.not.include("tempSections");
+	});
+
 	it("shows datasets after adding one", async function () {
 		const res = await client.get("/datasets");
 
